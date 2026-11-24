@@ -1,0 +1,55 @@
+pref,years,file,url,note
+1,2016-2020,01_h28-r02.pdf,https://www.police.pref.hokkaido.lg.jp/statis/hanzai/shityouson-betu/h28-r02.pdf,北海道警察 市町村別犯罪発生概況
+1,2021-2025,01_r03-r07.pdf,https://www.police.pref.hokkaido.lg.jp/statis/hanzai/shityouson-betu/r03-r07.pdf,北海道警察 市町村別犯罪発生概況
+14,2025,14_2025.pdf,https://www.police.pref.kanagawa.jp/assets/entry/c0030_67.pdf,神奈川県警 罪名別市区町村別認知件数
+14,2024,14_2024.pdf,https://www.police.pref.kanagawa.jp/assets/entry/c0030_62.pdf,神奈川県警 罪名別市区町村別認知件数
+14,2023,14_2023.pdf,https://www.police.pref.kanagawa.jp/assets/entry/c0030_57.pdf,神奈川県警 罪名別市区町村別認知件数
+14,2022,14_2022.pdf,https://www.police.pref.kanagawa.jp/assets/entry/c0030_52.pdf,神奈川県警 罪名別市区町村別認知件数
+14,2021,14_2021.pdf,https://www.police.pref.kanagawa.jp/assets/entry/c0030_47.pdf,神奈川県警 罪名別市区町村別認知件数
+14,2020,14_2020.pdf,https://www.police.pref.kanagawa.jp/assets/entry/c0030_42.pdf,神奈川県警 罪名別市区町村別認知件数
+14,2019,14_2019.pdf,https://www.police.pref.kanagawa.jp/assets/entry/c0030_37.pdf,神奈川県警 罪名別市区町村別認知件数
+14,2018,14_2018.pdf,https://www.police.pref.kanagawa.jp/assets/entry/c0030_32.pdf,神奈川県警 罪名別市区町村別認知件数
+14,2017,14_2017.pdf,https://www.police.pref.kanagawa.jp/assets/entry/c0030_27.pdf,神奈川県警 罪名別市区町村別認知件数
+14,2016,14_2016.pdf,https://www.police.pref.kanagawa.jp/assets/entry/c0030_17.pdf,神奈川県警 罪名別市区町村別認知件数
+14,2015,14_2015.pdf,https://www.police.pref.kanagawa.jp/assets/entry/c0030_13.pdf,神奈川県警 罪名別市区町村別認知件数
+14,2014,14_2014.pdf,https://www.police.pref.kanagawa.jp/assets/entry/c0030_10.pdf,神奈川県警 罪名別市区町村別認知件数
+14,2013,14_2013.pdf,https://www.police.pref.kanagawa.jp/assets/entry/c0030_07.pdf,神奈川県警 罪名別市区町村別認知件数
+22,2025,22_2025.pdf,https://www.pref.shizuoka.jp/police/_res/projects/project_police/_page_/002/001/146/reiwa7.pdf,静岡県警 市区町別認知状況
+22,2024,22_2024.pdf,https://www.pref.shizuoka.jp/police/_res/projects/project_police/_page_/002/001/146/reiwa6.pdf,静岡県警 市区町別認知状況
+22,2023,22_2023.pdf,https://www.pref.shizuoka.jp/police/_res/projects/project_police/_page_/002/001/146/reiwa5.pdf,静岡県警 市区町別認知状況
+22,2022,22_2022.pdf,https://www.pref.shizuoka.jp/police/_res/projects/project_police/_page_/002/001/146/04sichousonhanzai.pdf,静岡県警 市区町別認知状況
+22,2021,22_2021.pdf,https://www.pref.shizuoka.jp/police/_res/projects/project_police/_page_/002/001/146/03sichousonhanzai.pdf,静岡県警 市区町別認知状況
+22,2020,22_2020.pdf,https://www.pref.shizuoka.jp/police/_res/projects/project_police/_page_/002/001/146/02sichousonhanzai.pdf,静岡県警 市区町別認知状況
+22,2019,22_2019.pdf,https://www.pref.shizuoka.jp/police/_res/projects/project_police/_page_/002/001/146/01sichousonhanzai.pdf,静岡県警 市区町別認知状況
+11,2025,11_2025.pdf,https://www.police.pref.saitama.lg.jp/documents/27624/r7keihoukansityouson.pdf,埼玉県警 市町村別(令和7年確定値)
+13,2017,13_2017.csv,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/jokyo/ninchikensu.files/H29.csv,警視庁 区市町村の町丁別 罪種別認知件数
+13,2018,13_2018.csv,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/jokyo/ninchikensu.files/H30.csv,警視庁 区市町村の町丁別 罪種別認知件数
+13,2019,13_2019.csv,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/jokyo/ninchikensu.files/H31.csv,警視庁 区市町村の町丁別 罪種別認知件数
+13,2020,13_2020.csv,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/jokyo/ninchikensu.files/R2.csv,警視庁 区市町村の町丁別 罪種別認知件数
+13,2021,13_2021.csv,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/jokyo/ninchikensu.files/R3.csv,警視庁 区市町村の町丁別 罪種別認知件数
+13,2022,13_2022.csv,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/jokyo/ninchikensu.files/R4.csv,警視庁 区市町村の町丁別 罪種別認知件数
+13,2023,13_2023.csv,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/jokyo/ninchikensu.files/R5.csv,警視庁 区市町村の町丁別 罪種別認知件数
+13,2024,13_2024.csv,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/jokyo/ninchikensu.files/R6.csv,警視庁 区市町村の町丁別 罪種別認知件数
+13,2025,13_2025.csv,https://www.keishicho.metro.tokyo.lg.jp/about_mpd/jokyo_tokei/jokyo/ninchikensu.files/R7.csv,警視庁 区市町村の町丁別 罪種別認知件数
+27,2023,27_2023.pdf,https://www.police.pref.osaka.lg.jp/material/files/group/2/r05_hanzaitokei09.pdf,大阪府警 刑法犯罪種及び手口別発生市区町村別認知件数
+27,2024,27_2024.pdf,https://www.police.pref.osaka.lg.jp/material/files/group/2/r06_hanzaitokei09.pdf,大阪府警 刑法犯罪種及び手口別発生市区町村別認知件数
+27,2016,27_2016.pdf,https://www.police.pref.osaka.lg.jp/material/files/group/2/h28_09.pdf,大阪府警 市区町村別認知件数
+27,2017,27_2017.pdf,https://www.police.pref.osaka.lg.jp/material/files/group/2/h29_09.pdf,大阪府警 市区町村別認知件数
+27,2018,27_2018.pdf,https://www.police.pref.osaka.lg.jp/material/files/group/2/h30_09.pdf,大阪府警 市区町村別認知件数
+27,2019,27_2019.pdf,https://www.police.pref.osaka.lg.jp/material/files/group/2/r0112_hanzaitoukei09.pdf,大阪府警 市区町村別認知件数
+27,2020,27_2020.pdf,https://www.police.pref.osaka.lg.jp/material/files/group/2/r02012_kakutei09.pdf,大阪府警 市区町村別認知件数
+27,2021,27_2021.pdf,https://www.police.pref.osaka.lg.jp/material/files/group/2/r03_hanzaitoukei09.pdf,大阪府警 市区町村別認知件数
+27,2022,27_2022.pdf,https://www.police.pref.osaka.lg.jp/material/files/group/2/r04_hanzaitoukei09.pdf,大阪府警 市区町村別認知件数
+27,2025,27_2025.pdf,https://www.police.pref.osaka.lg.jp/material/files/group/2/hanzaitokei09_r07.pdf,大阪府警 市区町村別認知件数
+8,2016,08_2016.pdf,https://www.pref.ibaraki.jp/kenkei/a01_safety/statistics/documents/sousuu_h28r2.pdf,茨城県警 市町村別認知件数
+8,2017,08_2017.pdf,https://www.pref.ibaraki.jp/kenkei/a01_safety/statistics/documents/sousuu_h29r.pdf,茨城県警 市町村別認知件数
+8,2018,08_2018.pdf,https://www.pref.ibaraki.jp/kenkei/a01_safety/statistics/documents/sousuu2018r.pdf,茨城県警 市町村別認知件数
+8,2019,08_2019.pdf,https://www.pref.ibaraki.jp/kenkei/a01_safety/statistics/documents/r1ninchi.pdf,茨城県警 市町村別認知件数
+8,2020,08_2020.pdf,https://www.pref.ibaraki.jp/kenkei/a01_safety/statistics/documents/r2ninchi.pdf,茨城県警 市町村別認知件数
+8,2021,08_2021.pdf,https://www.pref.ibaraki.jp/kenkei/a01_safety/statistics/documents/r3ninchi_01.pdf,茨城県警 市町村別認知件数
+8,2022,08_2022.pdf,https://www.pref.ibaraki.jp/kenkei/a01_safety/statistics/documents/r4ninchi.pdf,茨城県警 市町村別認知件数
+8,2023,08_2023.pdf,https://www.pref.ibaraki.jp/kenkei/a01_safety/statistics/documents/r5ninchi.pdf,茨城県警 市町村別認知件数
+8,2024,08_2024.pdf,https://www.pref.ibaraki.jp/kenkei/a01_safety/statistics/documents/r6ninti.pdf,茨城県警 市町村別認知件数
+8,2025,08_2025.pdf,https://www.pref.ibaraki.jp/kenkei/a01_safety/statistics/documents/r07-12_number-of-reported-rrimes.pdf,茨城県警 市町村別認知件数
+12,2019,12_2019.xlsx,https://www.pref.chiba.lg.jp/toukei/toukeidata/nenkan/nenkan-r03/documents/267n.xlsx,千葉県統計年鑑 令和3年版 市区町村別刑法犯認知件数
+12,2023,12_2023.xlsx,https://www.pref.chiba.lg.jp/toukei/toukeidata/nenkan/nenkan-r07/documents/267n.xlsx,千葉県統計年鑑 令和7年版 市区町村別刑法犯認知件数
