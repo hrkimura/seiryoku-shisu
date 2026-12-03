@@ -15,3 +15,6 @@ data/refresh_cli_head_done.json
 data/refresh_cli_gikai_done.json
 data/term_chain_refresh_progress.json
 data/gikai_term_chain_refresh_progress.json
+
+# 引用した論文・資料の全文(PDFと抽出したテキスト)。出版社などの著作物なので公開リポジトリに含めない。
+papers/
