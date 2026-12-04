@@ -1,0 +1,520 @@
+<!DOCTYPE HTML PUBLIC "-//W3C//DTD HTML 4.01 Transitional//EN" "http://www.w3.org/TR/html4/loose.dtd">
+<html lang="ja">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta http-equiv="Content-Script-Type" content="text/javascript">
+<link href="css/menu.css" rel="stylesheet" type="text/css">
+<script type="text/javascript" src="js/jquery-1.3.2.min.js"></script>
+<script type="text/javascript" src="js/menu.js"></script>
+<title>令和3年版　警察白書</title>
+</head>
+<body onLoad="LoadForm()">
+<div align="right"><a shape="rect" href="../index.html" target="_top">表紙へ戻る</a></div>
+<div class="title">令和3年版　警察白書</div>
+<br>
+<div align="center"><a shape="rect" id="allopen" href="#"><img src="icons/allopen.gif" alt="すべて開く"></a>　　<a shape="rect" id="allclose" href="#"><img src="icons/allclose.gif" alt="すべて閉じる"></a></div>
+<br>
+<div class="indent0">
+<a href="html/xk000000.html" target="main"><img src="icons/topic.gif" alt="">警察白書の刊行に当たって</a>
+</div>
+<div class="indent0">
+<a href="html/xh000000.html" target="main"><img src="icons/topic.gif" alt="">凡例</a>
+</div>
+<div class="indent0">
+第1部　特集・トピックス
+</div>
+<div class="indent0">
+<a href="html/xf000000.html" target="main"><img src="icons/topic.gif" alt="">特集DIGEST</a>
+</div>
+<div class="indent0" id="l1-1">
+<img id="i1-1" src="icons/toc_closed.gif" alt="">特集1　東日本大震災から10年を迎えて
+</div>
+<div class="noclass" id="b1-1">
+<div class="indent1">
+<a href="html/xf111000.html" target="main"><img src="icons/topic.gif" alt="">第1項　東日本大震災の被害状況及び主な警察活動</a>
+</div>
+<div class="indent1">
+<a href="html/xf112000.html" target="main"><img src="icons/topic.gif" alt="">第2項　大規模災害発生時の対処能力の向上</a>
+</div>
+<div class="indent1">
+<a href="html/xf113000.html" target="main"><img src="icons/topic.gif" alt="">第3項　今後の大規模災害を見据えた更なる取組の強化</a>
+</div>
+</div>
+
+<div class="indent0" id="l1-2">
+<img id="i1-2" src="icons/toc_closed.gif" alt="">特集2　サイバー空間の安全の確保
+</div>
+<div class="noclass" id="b1-2">
+<div class="indent1" id="l1-2-1">
+<img id="i1-2-1" src="icons/toc_closed.gif" alt="">第1節　サイバー空間の脅威をめぐる情勢
+</div>
+<div class="noclass" id="b1-2-1">
+<div class="indent2">
+<a href="html/xf211000.html" target="main"><img src="icons/topic.gif" alt="">第1項　サイバー犯罪の情勢</a>
+</div>
+<div class="indent2">
+<a href="html/xf212000.html" target="main"><img src="icons/topic.gif" alt="">第2項　サイバー攻撃の情勢</a>
+</div>
+</div>
+<div class="indent1" id="l1-2-2">
+<img id="i1-2-2" src="icons/toc_closed.gif" alt="">第2節　サイバー空間の脅威への対処
+</div>
+<div class="noclass" id="b1-2-2">
+<div class="indent2">
+<a href="html/xf221000.html" target="main"><img src="icons/topic.gif" alt="">第1項　サイバー犯罪への対策</a>
+</div>
+<div class="indent2">
+<a href="html/xf222000.html" target="main"><img src="icons/topic.gif" alt="">第2項　サイバー攻撃への対策</a>
+</div>
+<div class="indent2">
+<a href="html/xf223000.html" target="main"><img src="icons/topic.gif" alt="">第3項　技術支援と解析能力の向上</a>
+</div>
+<div class="indent2">
+<a href="html/xf224000.html" target="main"><img src="icons/topic.gif" alt="">第4項　国際連携の推進</a>
+</div>
+<div class="indent2">
+<a href="html/xf225000.html" target="main"><img src="icons/topic.gif" alt="">第5項　警察におけるサイバーセキュリティ戦略及び人材育成の推進</a>
+</div>
+</div>
+<div class="indent1">
+<a href="html/xf231000.html" target="main"><img src="icons/topic.gif" alt="">第3節　今後の取組</a>
+</div>
+</div>
+<div class="indent0" id="l1-3">
+<img id="i1-3" src="icons/toc_closed.gif" alt="">特集3　新型コロナウイルス感染症をめぐる警察の取組
+</div>
+<div class="noclass" id="b1-3">
+<div class="indent1">
+<a href="html/xf311000.html" target="main"><img src="icons/topic.gif" alt="">第1項　新型コロナウイルス感染症への対処体制</a>
+</div>
+<div class="indent1">
+<a href="html/xf312000.html" target="main"><img src="icons/topic.gif" alt="">第2項　新型コロナウイルス感染症の感染拡大を受けた警察の取組</a>
+</div>
+<div class="indent1">
+<a href="html/xf313000.html" target="main"><img src="icons/topic.gif" alt="">第3項　社会経済の変容にも対応した国民の利便性向上のための取組</a>
+</div>
+</div>
+<div class="indent0" id="l1-4">
+<img id="i1-4" src="icons/toc_closed.gif" alt="">特集4　クロスボウの規制に向けた警察の取組
+</div>
+<div class="noclass" id="b1-4">
+<div class="indent1">
+<a href="html/xf411000.html" target="main"><img src="icons/topic.gif" alt="">第1項　クロスボウが使用された事件の発生と警察への相談</a>
+</div>
+<div class="indent1">
+<a href="html/xf412000.html" target="main"><img src="icons/topic.gif" alt="">第2項　クロスボウの概要等</a>
+</div>
+<div class="indent1">
+<a href="html/xf413000.html" target="main"><img src="icons/topic.gif" alt="">第3項　クロスボウの所持等に関する対策</a>
+</div>
+<div class="indent0">
+<a href="html/xfszs000.html" target="main"><img src="icons/topic.gif" alt="">警察活動の最前線</a>
+</div>
+</div>
+<div class="indent0" id="l2">
+<img id="i2" src="icons/toc_closed.gif" alt="">トピックス
+</div>
+<div class="noclass" id="b2">
+<div class="indent1">
+<a href="html/xt100000.html" target="main"><img src="icons/topic.gif" alt="">トピックスI　組織的に敢行される特殊詐欺に対する警察の取組</a>
+</div>
+<div class="indent1">
+<a href="html/xt200000.html" target="main"><img src="icons/topic.gif" alt="">トピックスII　自転車の交通ルールとその徹底に向けた警察の取組</a>
+</div>
+<div class="indent1">
+<a href="html/xt300000.html" target="main"><img src="icons/topic.gif" alt="">トピックスIII　現場の警察活動を強化する機動警察通信隊の活動</a>
+</div>
+<div class="indent1">
+<a href="html/xt400000.html" target="main"><img src="icons/topic.gif" alt="">トピックスIV　2020年東京オリンピック・パラリンピック競技大会に向けた諸対策</a>
+</div>
+<div class="indent1">
+<a href="html/xtc00000.html" target="main"><img src="icons/topic.gif" alt="">警察の1年～警察活動の現場から～</a>
+</div>
+</div>
+<div class="indent0">
+第2部　本編
+</div>
+<div class="indent0" id="lchap1">
+<img id="ichap1" src="icons/toc_closed.gif" alt="">第1章　警察の組織と公安委員会制度
+</div>
+<div class="noclass" id="bchap1">
+<div class="indent1">
+<a href="html/x1110000.html" target="main"><img src="icons/topic.gif" alt="">第1節　警察の組織</a>
+</div>
+<div class="indent1">
+<a href="html/x1121000.html" target="main"><img src="icons/topic.gif" alt="">第2節　公安委員会の活動</a>
+</div>
+<div class="indent1">
+<a href="html/x1koe000.html" target="main"><img src="icons/topic.gif" alt="">公安委員の声</a>
+</div>
+</div>
+<div class="indent0" id="lchap2">
+<img id="ichap2" src="icons/toc_closed.gif" alt="">第2章　生活安全の確保と犯罪捜査活動
+</div>
+<div class="noclass" id="bchap2">
+<div class="indent1" id="lchap2-1">
+<img id="ichap2-1" src="icons/toc_closed.gif" alt="">第1節　犯罪情勢とその対策
+</div>
+<div class="noclass" id="bchap2-1">
+<div class="indent2">
+<a href="html/x2211000.html" target="main"><img src="icons/topic.gif" alt="">第1項　刑法犯</a>
+</div>
+<div class="indent2">
+<a href="html/x2212000.html" target="main"><img src="icons/topic.gif" alt="">第2項　人身安全関連事案の現状と対策</a>
+</div>
+<div class="indent2">
+<a href="html/x2szs001.html" target="main"><img src="icons/topic.gif" alt="">警察活動の最前線　警察の児童虐待対応</a>
+</div>
+<div class="indent2">
+<a href="html/x2213000.html" target="main"><img src="icons/topic.gif" alt="">第3項　子供の安全を守るための取組</a>
+</div>
+<div class="indent2">
+<a href="html/x2214000.html" target="main"><img src="icons/topic.gif" alt="">第4項　国民の財産を狙う事犯への対策</a>
+</div>
+<div class="indent2">
+<a href="html/x2215000.html" target="main"><img src="icons/topic.gif" alt="">第5項　構造的な不正事案への対策</a>
+</div>
+<div class="indent2">
+<a href="html/x2216000.html" target="main"><img src="icons/topic.gif" alt="">第6項　国民の健康を害する事犯への対策</a>
+</div>
+<div class="indent2">
+<a href="html/x2217000.html" target="main"><img src="icons/topic.gif" alt="">第7項　良好な生活環境の保持</a>
+</div>
+</div>
+<div class="indent1" id="lchap2-2">
+<img id="ichap2-2" src="icons/toc_closed.gif" alt="">第2節　警察捜査のための基盤整備
+</div>
+<div class="noclass" id="bchap2-2">
+<div class="indent2">
+<a href="html/x2221000.html" target="main"><img src="icons/topic.gif" alt="">第1項　捜査力の強化</a>
+</div>
+<div class="indent2">
+<a href="html/x2222000.html" target="main"><img src="icons/topic.gif" alt="">第2項　科学技術の活用</a>
+</div>
+<div class="indent2">
+<a href="html/x2223000.html" target="main"><img src="icons/topic.gif" alt="">第3項　新たな刑事司法制度に対応した警察捜査</a>
+</div>
+</div>
+<div class="indent1" id="lchap2-3">
+<img id="ichap2-3" src="icons/toc_closed.gif" alt="">第3節　地域住民の安全安心確保のための取組
+</div>
+<div class="noclass" id="bchap2-3">
+<div class="indent2">
+<a href="html/x2231000.html" target="main"><img src="icons/topic.gif" alt="">第1項　交番・駐在所の活動</a>
+</div>
+<div class="indent2">
+<a href="html/x2232000.html" target="main"><img src="icons/topic.gif" alt="">第2項　事件・事故への即応</a>
+</div>
+<div class="indent2">
+<a href="html/x2233000.html" target="main"><img src="icons/topic.gif" alt="">第3項　相談業務の充実強化</a>
+</div>
+</div>
+<div class="indent1" id="lchap2-4">
+<img id="ichap2-4" src="icons/toc_closed.gif" alt="">第4節　良好な治安確保のための基盤構築に向けた取組
+</div>
+<div class="noclass" id="bchap2-4">
+<div class="indent2">
+<a href="html/x2241000.html" target="main"><img src="icons/topic.gif" alt="">第1項　犯罪防止に向けた取組</a>
+</div>
+<div class="indent2">
+<a href="html/x2242000.html" target="main"><img src="icons/topic.gif" alt="">第2項　警備業、古物営業及び質屋営業の状況</a>
+</div>
+<div class="indent2">
+<a href="html/x2243000.html" target="main"><img src="icons/topic.gif" alt="">第3項　少年非行防止に向けた取組</a>
+</div>
+</div>
+<div class="indent1" id="lchap2-5">
+<img id="ichap2-5" src="icons/toc_closed.gif" alt="">第5節　犯罪被害者支援
+</div>
+<div class="noclass" id="bchap2-5">
+<div class="indent2">
+<a href="html/x2251000.html" target="main"><img src="icons/topic.gif" alt="">第1項　警察による犯罪被害者支援</a>
+</div>
+<div class="indent2">
+<a href="html/x2252000.html" target="main"><img src="icons/topic.gif" alt="">第2項　第4次犯罪被害者等基本計画の推進</a>
+</div>
+</div>
+<div class="indent1">
+<a href="html/x2szs002.html" target="main"><img src="icons/topic.gif" alt="">警察活動の最前線　通り魔事件における犯罪被害者支援の例</a>
+</div>
+<div class="indent1">
+<a href="html/x2szs003.html" target="main"><img src="icons/topic.gif" alt="">警察活動の最前線</a>
+</div>
+</div>
+<div class="indent0" id="lchap3">
+<img id="ichap3" src="icons/toc_closed.gif" alt="">第3章　組織犯罪対策
+</div>
+<div class="noclass" id="bchap3">
+<div class="indent1" id="lchap3-1">
+<img id="ichap3-1" src="icons/toc_closed.gif" alt="">第1節　暴力団対策
+</div>
+<div class="noclass" id="bchap3-1">
+<div class="indent2">
+<a href="html/x3311000.html" target="main"><img src="icons/topic.gif" alt="">第1項　暴力団情勢</a>
+</div>
+<div class="indent2">
+<a href="html/x3312000.html" target="main"><img src="icons/topic.gif" alt="">第2項　暴力団犯罪の取締り</a>
+</div>
+<div class="indent2">
+<a href="html/x3313000.html" target="main"><img src="icons/topic.gif" alt="">第3項　暴力団対策法の運用</a>
+</div>
+<div class="indent2">
+<a href="html/x3314000.html" target="main"><img src="icons/topic.gif" alt="">第4項　暴力団排除活動の推進</a>
+</div>
+<div class="indent2">
+<a href="html/x3315000.html" target="main"><img src="icons/topic.gif" alt="">第5項　準暴力団等の動向と警察の取組</a>
+</div>
+</div>
+<div class="indent1" id="lchap3-2">
+<img id="ichap3-2" src="icons/toc_closed.gif" alt="">第2節　薬物銃器対策
+</div>
+<div class="noclass" id="bchap3-2">
+<div class="indent2">
+<a href="html/x3321000.html" target="main"><img src="icons/topic.gif" alt="">第1項　薬物情勢</a>
+</div>
+<div class="indent2">
+<a href="html/x3322000.html" target="main"><img src="icons/topic.gif" alt="">第2項　薬物対策</a>
+</div>
+<div class="indent2">
+<a href="html/x3323000.html" target="main"><img src="icons/topic.gif" alt="">第3項　銃器情勢とその対策</a>
+</div>
+</div>
+<div class="indent1" id="lchap3-3">
+<img id="ichap3-3" src="icons/toc_closed.gif" alt="">第3節　来日外国人犯罪対策
+</div>
+<div class="noclass" id="bchap3-3">
+<div class="indent2">
+<a href="html/x3331000.html" target="main"><img src="icons/topic.gif" alt="">第1項　来日外国人犯罪の情勢</a>
+</div>
+<div class="indent2">
+<a href="html/x3332000.html" target="main"><img src="icons/topic.gif" alt="">第2項　来日外国人犯罪の検挙状況</a>
+</div>
+<div class="indent2">
+<a href="html/x3333000.html" target="main"><img src="icons/topic.gif" alt="">第3項　国際組織犯罪に対処するための取組</a>
+</div>
+</div>
+<div class="indent1" id="lchap3-4">
+<img id="ichap3-4" src="icons/toc_closed.gif" alt="">第4節　犯罪収益対策
+</div>
+<div class="noclass" id="bchap3-4">
+<div class="indent2">
+<a href="html/x3341000.html" target="main"><img src="icons/topic.gif" alt="">第1項　犯罪収益移転防止法に基づく活動</a>
+</div>
+<div class="indent2">
+<a href="html/x3342000.html" target="main"><img src="icons/topic.gif" alt="">第2項　マネー・ローンダリング関連事犯の検挙状況</a>
+</div>
+<div class="indent2">
+<a href="html/x3343000.html" target="main"><img src="icons/topic.gif" alt="">第3項　犯罪収益の剝奪</a>
+</div>
+<div class="indent2">
+<a href="html/x3344000.html" target="main"><img src="icons/topic.gif" alt="">第4項　国際連携</a>
+</div>
+</div>
+<div class="indent1">
+<a href="html/x3szs000.html" target="main"><img src="icons/topic.gif" alt="">警察活動の最前線</a>
+</div>
+</div>
+<div class="indent0" id="lchap4">
+<img id="ichap4" src="icons/toc_closed.gif" alt="">第4章　安全かつ快適な交通の確保
+</div>
+<div class="noclass" id="bchap4">
+<div class="indent1" id="lchap4-1">
+<img id="ichap4-1" src="icons/toc_closed.gif" alt="">第1節　交通事故情勢
+</div>
+<div class="noclass" id="bchap4-1">
+<div class="indent2">
+<a href="html/x4411000.html" target="main"><img src="icons/topic.gif" alt="">第1項　交通事故の現状</a>
+</div>
+</div>
+<div class="indent1" id="lchap4-2">
+<img id="ichap4-2" src="icons/toc_closed.gif" alt="">第2節　交通安全意識の醸成
+</div>
+<div class="noclass" id="bchap4-2">
+<div class="indent2">
+<a href="html/x4421000.html" target="main"><img src="icons/topic.gif" alt="">第1項　交通安全教育と交通安全活動</a>
+</div>
+<div class="indent2">
+<a href="html/x4422000.html" target="main"><img src="icons/topic.gif" alt="">第2項　高齢者の交通安全の確保</a>
+</div>
+<div class="indent2">
+<a href="html/x4423000.html" target="main"><img src="icons/topic.gif" alt="">第3項　子供の交通安全の確保</a>
+</div>
+<div class="indent2">
+<a href="html/x4424000.html" target="main"><img src="icons/topic.gif" alt="">第4項　飲酒運転の根絶に向けた警察の取組</a>
+</div>
+</div>
+<div class="indent1" id="lchap4-3">
+<img id="ichap4-3" src="icons/toc_closed.gif" alt="">第3節　きめ細かな運転者施策による安全運転の確保
+</div>
+<div class="noclass" id="bchap4-3">
+<div class="indent2">
+<a href="html/x4431000.html" target="main"><img src="icons/topic.gif" alt="">第1項　運転者教育</a>
+</div>
+<div class="indent2">
+<a href="html/x4432000.html" target="main"><img src="icons/topic.gif" alt="">第2項　高齢運転者の交通事故防止対策の推進</a>
+</div>
+<div class="indent2">
+<a href="html/x4433000.html" target="main"><img src="icons/topic.gif" alt="">第3項　様々な運転者へのきめ細かな対策</a>
+</div>
+</div>
+<div class="indent1" id="lchap4-4">
+<img id="ichap4-4" src="icons/toc_closed.gif" alt="">第4節　交通環境の整備
+</div>
+<div class="noclass" id="bchap4-4">
+<div class="indent2">
+<a href="html/x4441000.html" target="main"><img src="icons/topic.gif" alt="">第1項　交通実態を踏まえた交通環境の整備</a>
+</div>
+<div class="indent2">
+<a href="html/x4442000.html" target="main"><img src="icons/topic.gif" alt="">第2項　道路交通環境の整備による歩行者等の安全通行の確保</a>
+</div>
+<div class="indent2">
+<a href="html/x4443000.html" target="main"><img src="icons/topic.gif" alt="">第3項　総合的な駐車対策</a>
+</div>
+<div class="indent2">
+<a href="html/x4444000.html" target="main"><img src="icons/topic.gif" alt="">第4項　高速道路における交通警察活動</a>
+</div>
+<div class="indent2">
+<a href="html/x4445000.html" target="main"><img src="icons/topic.gif" alt="">第5項　ITSの推進と自動運転の実現に向けた取組</a>
+</div>
+</div>
+<div class="indent1" id="lchap4-5">
+<img id="ichap4-5" src="icons/toc_closed.gif" alt="">第5節　道路交通秩序の維持
+</div>
+<div class="noclass" id="bchap4-5">
+<div class="indent2">
+<a href="html/x4451000.html" target="main"><img src="icons/topic.gif" alt="">第1項　交通事故抑止に資する交通指導取締り</a>
+</div>
+<div class="indent2">
+<a href="html/x4452000.html" target="main"><img src="icons/topic.gif" alt="">第2項　適正かつ緻密な交通事故事件捜査</a>
+</div>
+</div>
+<div class="indent1">
+<a href="html/x4szs000.html" target="main"><img src="icons/topic.gif" alt="">警察活動の最前線</a>
+</div>
+</div>
+<div class="indent0" id="lchap5">
+<img id="ichap5" src="icons/toc_closed.gif" alt="">第5章　公安の維持と災害対策
+</div>
+<div class="noclass" id="bchap5">
+<div class="indent1" id="lchap5-1">
+<img id="ichap5-1" src="icons/toc_closed.gif" alt="">第1節　国際テロ情勢と対策
+</div>
+<div class="noclass" id="bchap5-1">
+<div class="indent2">
+<a href="html/x5511000.html" target="main"><img src="icons/topic.gif" alt="">第1項　国際テロ情勢</a>
+</div>
+<div class="indent2">
+<a href="html/x5512000.html" target="main"><img src="icons/topic.gif" alt="">第2項　国際テロ対策</a>
+</div>
+</div>
+<div class="indent1" id="lchap5-2">
+<img id="ichap5-2" src="icons/toc_closed.gif" alt="">第2節　外事情勢と諸対策
+</div>
+<div class="noclass" id="bchap5-2">
+<div class="indent2">
+<a href="html/x5521000.html" target="main"><img src="icons/topic.gif" alt="">第1項　対日有害活動の動向と対策</a>
+</div>
+<div class="indent2">
+<a href="html/x5522000.html" target="main"><img src="icons/topic.gif" alt="">第2項　経済安全保障等に関する取組</a>
+</div>
+</div>
+<div class="indent1" id="lchap5-3">
+<img id="ichap5-3" src="icons/toc_closed.gif" alt="">第3節　公安情勢と諸対策
+</div>
+<div class="noclass" id="bchap5-3">
+<div class="indent2">
+<a href="html/x5531000.html" target="main"><img src="icons/topic.gif" alt="">第1項　オウム真理教の動向と対策</a>
+</div>
+<div class="indent2">
+<a href="html/x5532000.html" target="main"><img src="icons/topic.gif" alt="">第2項　極左暴力集団の動向と対策</a>
+</div>
+<div class="indent2">
+<a href="html/x5533000.html" target="main"><img src="icons/topic.gif" alt="">第3項　右翼等の動向と対策</a>
+</div>
+<div class="indent2">
+<a href="html/x5534000.html" target="main"><img src="icons/topic.gif" alt="">第4項　日本共産党の動向</a>
+</div>
+<div class="indent2">
+<a href="html/x5535000.html" target="main"><img src="icons/topic.gif" alt="">第5項　大衆運動への警察の対応</a>
+</div>
+</div>
+<div class="indent1" id="lchap5-4">
+<img id="ichap5-4" src="icons/toc_closed.gif" alt="">第4節　災害等への対処と警備実施
+</div>
+<div class="noclass" id="bchap5-4">
+<div class="indent2">
+<a href="html/x5541000.html" target="main"><img src="icons/topic.gif" alt="">第1項　自然災害等への対処</a>
+</div>
+<div class="indent2">
+<a href="html/x5542000.html" target="main"><img src="icons/topic.gif" alt="">第2項　警備実施</a>
+</div>
+</div>
+<div class="indent1">
+<a href="html/x5szs000.html" target="main"><img src="icons/topic.gif" alt="">警察活動の最前線</a>
+</div>
+</div>
+<div class="indent0" id="lchap6">
+<img id="ichap6" src="icons/toc_closed.gif" alt="">第6章　警察活動の支え
+</div>
+<div class="noclass" id="bchap6">
+<div class="indent1" id="lchap6-1">
+<img id="ichap6-1" src="icons/toc_closed.gif" alt="">第1節　警察活動の基盤
+</div>
+<div class="noclass" id="bchap6-1">
+<div class="indent2">
+<a href="html/x6611000.html" target="main"><img src="icons/topic.gif" alt="">第1項　警察の体制</a>
+</div>
+<div class="indent2">
+<a href="html/x6612000.html" target="main"><img src="icons/topic.gif" alt="">第2項　警察の予算と装備</a>
+</div>
+<div class="indent2">
+<a href="html/x6613000.html" target="main"><img src="icons/topic.gif" alt="">第3項　管区警察局の活動</a>
+</div>
+<div class="indent2">
+<a href="html/x6614000.html" target="main"><img src="icons/topic.gif" alt="">第4項　警察の情報通信</a>
+</div>
+<div class="indent2">
+<a href="html/x6615000.html" target="main"><img src="icons/topic.gif" alt="">第5項　留置施設の管理運営</a>
+</div>
+<div class="indent2">
+<a href="html/x6616000.html" target="main"><img src="icons/topic.gif" alt="">第6項　皇宮警察本部の活動</a>
+</div>
+<div class="indent2">
+<a href="html/x6617000.html" target="main"><img src="icons/topic.gif" alt="">第7項　研究機関の活動</a>
+</div>
+</div>
+<div class="indent1" id="lchap6-2">
+<img id="ichap6-2" src="icons/toc_closed.gif" alt="">第2節　国民の期待と信頼に応えるための警察運営
+</div>
+<div class="noclass" id="bchap6-2">
+<div class="indent2">
+<a href="html/x6621000.html" target="main"><img src="icons/topic.gif" alt="">第1項　国民の期待と信頼に応える警察</a>
+</div>
+<div class="indent2">
+<a href="html/x6622000.html" target="main"><img src="icons/topic.gif" alt="">第2項　国民に開かれた警察活動</a>
+</div>
+</div>
+<div class="indent1">
+<a href="html/x6631000.html" target="main"><img src="icons/topic.gif" alt="">第3節　国際的な警察活動</a>
+</div>
+<div class="indent1">
+<a href="html/x6szs000.html" target="main"><img src="icons/topic.gif" alt="">警察活動の最前線</a>
+</div>
+</div>
+<div class="indent0" id="l10">
+<img id="i10" src="icons/toc_closed.gif" alt="">資料編
+</div>
+<div class="noclass" id="b10">
+<div class="indent1">
+<a href="html/xs100000.html" target="main"><img src="icons/topic.gif" alt="">1　令和2年中の組織改正と法令の制定</a>
+</div>
+<div class="indent1">
+<a href="html/xs200000.html" target="main"><img src="icons/topic.gif" alt="">2　令和2年中の主な出来事</a>
+</div>
+<div class="indent1">
+<a href="html/xs300000.html" target="main"><img src="icons/topic.gif" alt="">3　令和2年都道府県別統計資料</a>
+</div>
+</div>
+
+</body>
+</html>
