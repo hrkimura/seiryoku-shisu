@@ -72,12 +72,14 @@ def design_rows():
     ind = pd.read_csv(OUT / "industry_shiftshare.csv")
     muni = pd.read_csv(OUT / "muni_results.csv")
     syn = pd.read_csv(OUT / "synth_summary.csv", index_col=0).iloc[:, 0]
+    ext = pd.read_csv(OUT / "crime_robust_extra.csv").rename(columns={"結果": "outcome", "式": "spec", "係数": "coef", "下": "lo", "上": "hi"})
     pick = lambda d, **kw: d.loc[np.logical_and.reduce([d[k] == v for k, v in kw.items()])].iloc[0]
     log = lambda r: (r.coef, r.lo, r.hi)
     both = lambda d, **kw: {"窃盗": log(pick(d, outcome="theft", **kw)), "刑法犯の総数": log(pick(d, outcome="total", **kw))}
     return [
         ("県・事前に決めた計算", both(main, spec="主(割合1pt)", method="操作変数")),
         ("県・平均への回帰を除く(後から足した)", both(rob, spec="初期の犯罪率×年(割合1pt)", method="操作変数")),
+        ("県・同上を人口で重みづけ(後から足した)", both(ext, spec="2014年の人口で重みづけ")),
         ("県・コロナ後の再開(2021→25年)", both(cov, period="再開 2021→2025", method="操作変数")),
         ("県・業種の構成から予想", both(ind, spec="2014年の犯罪率×年")),
         ("市区町村・回帰(2019→25年)", {"刑法犯の総数": log(pick(muni, spec="主(県FE+初期の犯罪率・人口・外国人割合)", method="最小二乗"))}),
@@ -88,7 +90,7 @@ def design_rows():
 def designs_figure():
     _style()
     rows = design_rows()
-    fig, ax = plt.subplots(figsize=(7.5, 4.4))
+    fig, ax = plt.subplots(figsize=(7.5, 5.0))
     y = np.arange(len(rows))[::-1]
     style = {"窃盗": (S1, "o", 0.16), "刑法犯の総数": (S2, "s", -0.16)}
     seen = set()

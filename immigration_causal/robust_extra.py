@@ -3,6 +3,7 @@
 式は1節の「2014年の犯罪率×年」の操作変数の推定。
 - 県を1つずつ除く、大都市の6都府県(東京・大阪・愛知・神奈川・埼玉・千葉)を除く
 - 2015年国勢調査の業種別の就業者の割合×年を足す(製造業だけ、6業種)
+- 2014年の人口で重みをつける(市区町村の推定との違いが、県を同じ重さで数えることから来ていないか)
 """
 from __future__ import annotations
 
@@ -37,17 +38,19 @@ def leave_one_out(d: pd.DataFrame, k: str, ctrl: list[str]) -> pd.DataFrame:
 
 def run(d: pd.DataFrame, shares: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     d, ctrl = add_controls(d)
+    d["w_pop14"] = d["pref"].map(d[d["year"] == 2014].set_index("pref")["pop"])
     shares = shares.div(shares.sum(axis=1), axis=0)
     d, manu = industry_controls(d, shares, ["製造業"])
     d, others = industry_controls(d, shares, [s for s in SIX if s != "製造業"])
     six = manu + others
     rows, loo = [], []
     for k in ("total", "theft", "nontheft"):
-        for name, t, c in (("基準", d, ctrl[k]),
-                           ("大都市の6都府県を除く", d[~d["pref"].isin(BIG)], ctrl[k]),
-                           ("+製造業×年", d, ctrl[k] + manu),
-                           ("+6業種×年", d, ctrl[k] + six)):
-            f = tsls(t, f"y_{k}", "fshare", "pred_share", c)
+        for name, t, c, w in (("基準", d, ctrl[k], None),
+                              ("大都市の6都府県を除く", d[~d["pref"].isin(BIG)], ctrl[k], None),
+                              ("+製造業×年", d, ctrl[k] + manu, None),
+                              ("+6業種×年", d, ctrl[k] + six, None),
+                              ("2014年の人口で重みづけ", d, ctrl[k], "w_pop14")):
+            f = tsls(t, f"y_{k}", "fshare", "pred_share", c, weight=w)
             rows.append({"結果": k, "式": name, "係数": f.coef, "下": f.ci[0], "上": f.ci[1], "F": f.first_stage_f})
         loo.append(leave_one_out(d, k, ctrl[k]).assign(結果=k))
     return pd.DataFrame(rows), pd.concat(loo, ignore_index=True)

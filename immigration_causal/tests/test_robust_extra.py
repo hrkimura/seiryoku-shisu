@@ -21,7 +21,7 @@ def _panel(seed=0, n_pref=47, years=range(2014, 2020), b=0.3):
             x = z + rng.normal(0, 0.05) + e
             y = a + 0.02 * (t - 2014) + b * x + e
             rows.append({"pref": p, "year": t, "fshare": x, "pred_share": z,
-                         "y_total": y, "y_theft": y, "y_nontheft": y})
+                         "y_total": y, "y_theft": y, "y_nontheft": y, "pop": 1e5 * (1 + p % 7)})
     return pd.DataFrame(rows)
 
 
@@ -54,8 +54,8 @@ def test_leave_one_out_drops_each_prefecture_once():
 
 def test_run_recovers_effect_and_labels():
     r, loo = rx.run(_panel(b=0.3), _shares())
-    assert set(r["式"]) == {"基準", "大都市の6都府県を除く", "+製造業×年", "+6業種×年"}
-    assert len(r) == 12 and len(loo) == 47 * 3
+    assert set(r["式"]) == {"基準", "大都市の6都府県を除く", "+製造業×年", "+6業種×年", "2014年の人口で重みづけ"}
+    assert len(r) == 15 and len(loo) == 47 * 3
     assert r["係数"].to_numpy() == pytest.approx(0.3, abs=0.05)
     assert set(loo["結果"]) == {"total", "theft", "nontheft"}
 
@@ -101,3 +101,16 @@ def test_run_six_sectors_and_columns():
     want = tsls(dd, "y_theft", "fshare", "pred_share", ctrl["theft"] + cols)
     got = r[(r["結果"] == "theft") & (r["式"] == "+6業種×年")].iloc[0]
     assert got["係数"] == pytest.approx(want.coef, abs=1e-8)
+
+
+def test_run_weights_by_2014_population():
+    from crime_robust import add_controls
+    d = _panel(b=0.3)
+    d.loc[d["year"] == 2015, "pop"] *= 1 + d["pref"] % 5  # 重みは2014年の人口に固定し、各年の人口は使わない
+    r, _ = rx.run(d, _shares())
+    dd, ctrl = add_controls(d)
+    dd["w"] = 1e5 * (1 + dd["pref"] % 7)
+    want = tsls(dd, "y_theft", "fshare", "pred_share", ctrl["theft"], weight="w")
+    got = r[(r["結果"] == "theft") & (r["式"] == "2014年の人口で重みづけ")].iloc[0]
+    assert got["係数"] == pytest.approx(want.coef, abs=1e-10)
+    assert got["係数"] != pytest.approx(tsls(dd, "y_theft", "fshare", "pred_share", ctrl["theft"]).coef, abs=1e-8)
