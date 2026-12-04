@@ -86,3 +86,12 @@ def test_tokyo_total_rows(tmp_path, monkeypatch):
 def test_city_code_of_ward():
     assert ma.city_code_of_ward("01101", "札幌市中央区") == "01100"
     assert ma.city_code_of_ward("01202", "函館市") == "01202"
+
+
+def test_ward_city_many_wards():
+    assert mc.ward_city("27128") == "27100"   # 大阪市中央区(区が10以上)
+    assert mc.ward_city("27141") == "27140"   # 堺市堺区
+    assert mc.ward_city("14118") == "14100"   # 横浜市都筑区
+    assert mc.ward_city("14131") == "14130"   # 川崎市川崎区
+    assert mc.ward_city("27100") == "27100"   # 政令市そのもの
+    assert ma.city_code_of_ward("27128", "大阪市中央区") == "27100"

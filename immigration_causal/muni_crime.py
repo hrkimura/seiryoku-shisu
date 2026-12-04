@@ -25,6 +25,16 @@ def norm(s: str) -> str:
     return s.replace("ヶ", "ケ").replace("ヵ", "カ")
 
 
+# 政令指定都市のコード。区のコードは市のコードより大きく、次の政令市より小さい
+# (区が10以上ある市では、区のコードの末尾を0にしても市のコードにならない: 大阪市中央区 27128 → 大阪市 27100)
+DESIGNATED = ["01100", "04100", "11100", "12100", "14100", "14130", "14150", "15100", "22100", "22130", "23100",
+              "26100", "27100", "27140", "28100", "33100", "34100", "40100", "40130", "43100"]
+
+
+def ward_city(code: str) -> str:
+    return max(c for c in DESIGNATED if c[:2] == code[:2] and c <= code)
+
+
 def municipalities() -> pd.DataFrame:
     """団体コード・名前の一覧。政令市の区は親の市のコードも持つ。"""
     z = pd.read_excel(ZAIRYU_2021, header=None, dtype=str).iloc[2:, :2].dropna()
@@ -40,7 +50,7 @@ def municipalities() -> pd.DataFrame:
     d["city_code"] = d["code"]
     # 区のコード(政令市: xx1x1～xx1x9)は親の市(末尾0)にまとめる
     is_ward = d["name"].str.contains(r"^.+市.+区$") & d["code"].str[2].isin(["1"])
-    d.loc[is_ward, "city_code"] = d.loc[is_ward, "code"].str[:4] + "0"
+    d.loc[is_ward, "city_code"] = d.loc[is_ward, "code"].map(ward_city)
     d["ward"] = d["name"].where(~is_ward, d["name"].str.replace(r"^.+?市", "", regex=True))
     return d.reset_index(drop=True)
 

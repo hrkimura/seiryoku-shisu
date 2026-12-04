@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+import muni_crime
 import panel
 from estimate import ols, tsls
 
@@ -35,7 +36,7 @@ def juki_city(path: Path) -> pd.DataFrame:
 
 
 def city_code_of_ward(code5: str, name: str) -> str:
-    return code5[:4] + "0" if re.search(r"市.+区$", name) else code5
+    return muni_crime.ward_city(code5) if re.search(r"市.+区$", name) else code5
 
 
 def base_2015() -> pd.DataFrame:

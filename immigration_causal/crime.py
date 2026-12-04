@@ -39,6 +39,10 @@ REGIONS = {"東北計": ["青森", "岩手", "宮城", "秋田", "山形", "福�
            "四国計": ["徳島", "香川", "愛媛", "高知"],
            "九州計": ["福岡", "佐賀", "長崎", "熊本", "大分", "宮崎", "鹿児島", "沖縄"]}
 _NUM = re.compile(r"-?[\d,]+")
+_TOKEN = re.compile(r"^-?[\d,]+(?:\.\d+)?$")
+# 第3表・第4表の列: 認知件数(当年, 前年)と検挙件数(当年, 前年)。PDF は数字だけを数えた順、CSV は列の位置
+PDF_COLS = {"recognized": (0, 1), "cleared": (4, 5)}
+CSV_COLS = {"recognized": (2, 3), "cleared": (6, 7)}
 
 
 def _to_int(s: str) -> int:
@@ -56,7 +60,7 @@ def check_rows(vals: dict[str, int]) -> None:
         raise ValueError("都道府県の和が総数と合わない")
 
 
-def _blocks_from_pdf_text(text: str) -> list[list[tuple[int, int]]]:
+def _blocks_from_pdf_text(text: str, field: str = "recognized") -> list[list[tuple[int, int]]]:
     """第3表・第4表の、各行の(当年, 前年)の認知件数を返す。目次の行は読み飛ばす。"""
     lines = text.splitlines()
     starts = [i for i, s in enumerate(lines) if re.search(r"第[３４]表\s*(刑法犯|窃盗犯)総数\s*都道府県別", s)
@@ -68,14 +72,20 @@ def _blocks_from_pdf_text(text: str) -> list[list[tuple[int, int]]]:
             nums = _NUM.findall(s)
             label = re.match(r"^\s*([^\d\-\s][^\d\-]*?)\s{2,}", s)
             if len(nums) >= 4 and label and _to_int(nums[0]) >= 0:
-                rows.append((_to_int(nums[0]), _to_int(nums[1])))
+                if field == "recognized":
+                    rows.append((_to_int(nums[0]), _to_int(nums[1])))
+                else:
+                    tok = [t for t in s.split() if _TOKEN.match(t)]
+                    a, b = PDF_COLS[field]
+                    rows.append((_to_int(tok[a]), _to_int(tok[b])))
             if len(rows) == len(ROWS):
                 break
         blocks.append(rows)
     return blocks
 
 
-def _blocks_from_csv_text(text: str) -> list[list[tuple[int, int]]]:
+def _blocks_from_csv_text(text: str, field: str = "recognized") -> list[list[tuple[int, int]]]:
+    a, b = CSV_COLS[field]
     blocks, cur = [], None
     for r in csv.reader(io.StringIO(text)):
         if r and re.match(r"第[３４]表", r[0]):
@@ -85,12 +95,12 @@ def _blocks_from_csv_text(text: str) -> list[list[tuple[int, int]]]:
         if cur is None or len(cur) == len(ROWS) or len(r) < 4:
             continue
         if r[0].strip() and r[2].strip() and re.fullmatch(r"-?\d+", r[2].strip()):
-            cur.append((int(r[2]), int(r[3])))
+            cur.append((int(r[a]), int(r[b])))
     return blocks[:2]
 
 
-def parse(text: str, year: int, kind: str) -> pd.DataFrame:
-    blocks = _blocks_from_pdf_text(text) if kind == "pdf" else _blocks_from_csv_text(text)
+def parse(text: str, year: int, kind: str, field: str = "recognized") -> pd.DataFrame:
+    blocks = _blocks_from_pdf_text(text, field) if kind == "pdf" else _blocks_from_csv_text(text, field)
     out = []
     for name, rows in zip(["total", "theft"], blocks):
         if len(rows) != len(ROWS):
@@ -102,8 +112,8 @@ def parse(text: str, year: int, kind: str) -> pd.DataFrame:
     return pd.DataFrame(out, columns=["pref", "year", "kind", "n"])
 
 
-def load_all() -> pd.DataFrame:
-    """2014～2025年の都道府県×年の刑法犯・窃盗犯の認知件数(新しい資料の値を優先)。"""
+def load_all(field: str = "recognized") -> pd.DataFrame:
+    """2014～2025年の都道府県×年の刑法犯・窃盗犯の認知件数(field="cleared" なら検挙件数)。新しい資料の値を優先。"""
     frames = []
     for y in range(2015, 2026):
         if y == 2024:
@@ -114,7 +124,7 @@ def load_all() -> pd.DataFrame:
             kind = "pdf"
         else:
             text, kind = (RAW / f"raw_{y}").read_bytes().decode("cp932", errors="ignore"), "csv"
-        d = parse(text, y, kind)
+        d = parse(text, y, kind, field)
         d["src"] = y
         frames.append(d)
     d = pd.concat(frames).sort_values("src").drop_duplicates(["pref", "year", "kind"], keep="last")
