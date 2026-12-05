@@ -234,6 +234,85 @@ def chart(result: dict, path: Path, since: str = "2024-01-01") -> Path:
     return path
 
 
+def window_has_national(t0: date, t1: date, national_dates: set[date]) -> bool:
+    return any(t0 < d <= t1 for d in national_dates)
+
+
+def _realtime_job(job):
+    party, obs, base_p, tau, horizons, first_p = job
+    t1 = ss._t(tau)
+    if not any(lv == sp.POLL and t <= t1 for lv, t in zip(obs.level, obs.t)):
+        return party, tau.isoformat(), []
+    params, _ = sp.fit_poll_params(obs, base_p, until=t1)
+    out = []
+    for h in horizons:
+        t0 = _months_before(tau, h)
+        if t0 < first_p:
+            continue
+        dz, sd = glm.change_posterior(obs, params, ss._t(t0), t1)
+        out.append({"months": h, "from": t0.isoformat(), "dz": dz, "dz_sd": sd})
+    return party, tau.isoformat(), out
+
+
+def judge_realtime(rows: dict[str, dict[str, list[dict]]], national_dates: set[date]) -> list[dict]:
+    """rows[月末][党]の変化を、月末と期間ごとに全党でHolm法にかけ、誤差を超えたものを返す。
+    election は、変化の期間の中に国政選挙があったか。"""
+    from scipy.stats import norm
+
+    hits = []
+    for tau, by_party in sorted(rows.items()):
+        by_h: dict[int, list[tuple[str, dict]]] = {}
+        for party, changes in by_party.items():
+            for c in changes:
+                by_h.setdefault(c["months"], []).append((party, c))
+        for h, items in sorted(by_h.items()):
+            pv = [2 * norm.sf(abs(c["dz"]) / c["dz_sd"]) if c["dz_sd"] > 0 else 1.0 for _, c in items]
+            for (party, c), sig in zip(items, glm.holm_significant(pv)):
+                if sig:
+                    hits.append({"tau": tau, "party": party, **c, "election": window_has_national(
+                        date.fromisoformat(c["from"]), date.fromisoformat(tau), national_dates)})
+    return hits
+
+
+def realtime(start: tuple[int, int] = (2021, 11), end: tuple[int, int] | None = None,
+             horizons: tuple[int, ...] = (1, 3, 6), workers: int | None = None) -> Path:
+    """各月末に、その時点までのデータだけで世論調査の部分のパラメータを推定し直し、変化を判定する。
+    その時点で「誤差を超えた」と言えたかを見るためのもの。選挙の部分のパラメータ(q_xなど)は、
+    全期間で推定したv3の値のまま。1件ごとにチェックポイントへ書き出し、書き出し済みは飛ばす。"""
+    from concurrent.futures import ProcessPoolExecutor, as_completed
+
+    from .trend import month_ends
+
+    nat, full, base, polls, first = load_inputs()
+    params_full = sp.load_poll_params(base, PARAMS_PATH)
+    if end is None:
+        last = date.fromisoformat(max(p.end for p in polls))
+        end = (last.year, last.month)
+    ends = month_ends(start, end)
+    OUT_DIR.mkdir(parents=True, exist_ok=True)
+    ck = OUT_DIR / "realtime_partial.json"
+    done: dict[str, dict[str, list]] = json.loads(ck.read_text()) if ck.exists() else {}
+    jobs = []
+    for party in params_full:
+        obs = sp.with_polls(nat[party], sp.poll_events(polls, party, first[party]))
+        for tau in ends:
+            if tau > first[party] and party not in done.get(tau.isoformat(), {}):
+                jobs.append((party, obs, base[party], tau, horizons, first[party]))
+    with ProcessPoolExecutor(workers) as ex:
+        for fut in as_completed([ex.submit(_realtime_job, j) for j in jobs]):
+            party, tau, changes = fut.result()
+            done.setdefault(tau, {})[party] = changes
+            ck.write_text(json.dumps(done, ensure_ascii=False))
+    national_dates = {o.events[i].vote_date for o in full.values()
+                      for i, lv in enumerate(o.level) if lv in ss.NATIONAL_LEVELS}
+    out = {"start": ends[0].isoformat(), "end": ends[-1].isoformat(), "horizons": list(horizons),
+           "hits": judge_realtime(done, national_dates), "rows": done}
+    path = OUT_DIR / f"realtime_{date.today().isoformat()}.json"
+    path.write_text(json.dumps(out, ensure_ascii=False, indent=1))
+    ck.unlink(missing_ok=True)
+    return path
+
+
 def refit_reason() -> str | None:
     """世論調査の部分のパラメータはv3のパラメータを固定して推定したものなので、v3が推定し直されたら
     (国政選挙のあと)こちらも推定し直す。"""
@@ -286,7 +365,7 @@ def main(argv: list[str] | None = None) -> None:
     import argparse
 
     ap = argparse.ArgumentParser()
-    ap.add_argument("command", choices=("fit", "validate", "now", "watch"))
+    ap.add_argument("command", choices=("fit", "validate", "now", "watch", "realtime"))
     ap.add_argument("--workers", type=int, default=None)
     args = ap.parse_args(argv)
     if args.command == "fit":
@@ -295,6 +374,8 @@ def main(argv: list[str] | None = None) -> None:
         print(validate(args.workers))
     elif args.command == "watch":
         watch(args.workers)
+    elif args.command == "realtime":
+        print(realtime(workers=args.workers))
     else:
         r = now()
         OUT_DIR.mkdir(parents=True, exist_ok=True)

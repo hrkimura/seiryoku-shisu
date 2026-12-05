@@ -190,3 +190,41 @@ def test_refit_reason(tmp_path, monkeypatch):
     assert v.refit_reason() is None
     (tmp_path / "p.json").write_text(json.dumps({"meta": {"base_estimated_at": "2026-02-28"}}))
     assert "2026-10-31" in v.refit_reason()
+
+
+def test_window_has_national_excludes_the_start_and_includes_the_end():
+    d = {date(2025, 7, 20)}
+    assert v.window_has_national(date(2025, 4, 30), date(2025, 7, 31), d)
+    assert v.window_has_national(date(2025, 4, 20), date(2025, 7, 20), d)
+    assert not v.window_has_national(date(2025, 7, 20), date(2025, 10, 20), d)
+    assert not v.window_has_national(date(2025, 1, 31), date(2025, 6, 30), d)
+
+
+def test_judge_realtime_applies_holm_per_month_and_horizon():
+    def c(h, z, frm="2025-03-31"):
+        return {"months": h, "from": frm, "dz": z * 0.1, "dz_sd": 0.1}
+
+    rows = {"2025-06-30": {"参政党": [c(1, 3.0, "2025-05-31"), c(3, 2.2)], "自民": [c(1, 0.5, "2025-05-31"), c(3, 0.1)],
+                           "立憲": [c(1, -2.9, "2025-05-31"), c(3, 0.0)]},
+            "2025-08-31": {"参政党": [c(3, 5.0, "2025-05-31")]}}
+    hits = v.judge_realtime(rows, {date(2025, 7, 20)})
+    got = [(h["tau"], h["party"], h["months"], h["election"]) for h in hits]
+    # 6月の3か月は、3党でHolmにかけると2.2SDでは誤差を超えない(p≈0.028 > 0.05/3)
+    assert got == [("2025-06-30", "参政党", 1, False), ("2025-06-30", "立憲", 1, False),
+                   ("2025-08-31", "参政党", 3, True)]
+    assert hits[0]["dz"] == pytest.approx(0.3) and hits[0]["from"] == "2025-05-31"
+
+
+def test_judge_realtime_treats_zero_sd_as_not_moved():
+    rows = {"2025-06-30": {"p": [{"months": 1, "from": "2025-05-31", "dz": 1.0, "dz_sd": 0.0}]}}
+    assert v.judge_realtime(rows, set()) == []
+
+
+def test_judge_realtime_separates_horizons_and_uses_two_sided_p():
+    # 1党だけなら2.1SD(両側p≈0.036)は誤差を超える。期間をまとめて2つでHolmにかけると超えない
+    rows = {"2025-06-30": {"p": [{"months": 1, "from": "2025-05-31", "dz": 0.21, "dz_sd": 0.1},
+                                 {"months": 3, "from": "2025-03-31", "dz": 0.21, "dz_sd": 0.1}]}}
+    assert [h["months"] for h in v.judge_realtime(rows, set())] == [1, 3]
+    # 両側p≈0.0455で、0.05をわずかに下回る
+    rows = {"2025-06-30": {"p": [{"months": 1, "from": "2025-05-31", "dz": 0.2, "dz_sd": 0.1}]}}
+    assert len(v.judge_realtime(rows, set())) == 1
