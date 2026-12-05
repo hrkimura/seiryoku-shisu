@@ -1,0 +1,9 @@
+[Unit]
+Description=党勢指数v4.1の更新確認を毎日12時30分に実行する
+
+[Timer]
+OnCalendar=*-*-* 12:30:00
+Persistent=true
+
+[Install]
+WantedBy=timers.target

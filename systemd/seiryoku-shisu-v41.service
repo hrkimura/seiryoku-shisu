@@ -1,0 +1,11 @@
+[Unit]
+Description=党勢指数v4.1: 英語版Wikipediaの支持率の表に新しい調査があれば計算し直し、誤差を超えた変化を通知する
+OnFailure=seiryoku-shisu-notify-failure@%n.service
+
+[Service]
+Type=oneshot
+Nice=19
+CPUAffinity=0-6
+WorkingDirectory=%h/Desktop/program/色々/20260831_政党影響力指数
+Environment=PYTHONPATH=%h/Desktop/program/色々/20260831_政党影響力指数/src
+ExecStart=%h/Desktop/program/色々/bin/python3 -m seiryoku.poll_v41 watch --workers 6

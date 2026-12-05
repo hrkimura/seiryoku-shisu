@@ -1,0 +1,192 @@
+import json
+from datetime import date
+from types import SimpleNamespace
+
+import numpy as np
+import pytest
+
+from seiryoku import poll_v41 as v
+from seiryoku import state_space_glm as glm
+from seiryoku.trend import Event
+
+
+def _obs(levels):
+    evs = [Event(vote_date=date(2024, 1, 1 + i), level=lv, P=0.0, n=10.0, shares={"p": 0.1}, name=f"e{i}")
+           for i, lv in enumerate(levels)]
+    n = len(levels)
+    return glm.GlmObservations(t=np.arange(n, dtype=float), level=list(levels), k=np.ones(n), n=np.full(n, 10.0),
+                               y=np.full(n, 0.1), events=evs)
+
+
+def test_national_only_keeps_national_elections_by_elections_and_polls():
+    o = _obs(["衆院選", "市区町村議会", "参院選", "都道府県議会補選", "衆院補選", "参院補選", "世論調査",
+              "都道府県議会", "市区町村議会補選"])
+    sub = v.national_only(o)
+    assert sub.level == ["衆院選", "参院選", "衆院補選", "参院補選", "世論調査"]
+    assert list(sub.t) == [0.0, 2.0, 4.0, 5.0, 6.0]
+    assert [e.name for e in sub.events] == ["e0", "e2", "e4", "e5", "e6"]
+
+
+def _row(arm, party, d, y, pred, inside=True):
+    w = 0.5 if inside else 0.001
+    return {"arm": arm, "party": party, "vote_date": d, "y": y, "pred": pred, "lo": pred - w, "hi": pred + w,
+            "logpdf": -1.0}
+
+
+def _pairs(diffs, inside41=True):
+    """v4の外れを0.1に固定し、v4.1の外れを0.1+dにした行。"""
+    rows = []
+    for i, d in enumerate(diffs):
+        rows += [_row("v4", f"p{i}", "2024", 0.5, 0.6), _row("v4.1", f"p{i}", "2024", 0.5, 0.6 + d, inside41)]
+    return rows
+
+
+def test_judge_adopts_when_not_clearly_worse():
+    rows = _pairs([0.01, -0.01, 0.02, -0.02])
+    out = v.judge(rows, rows)
+    assert out["checks"] == {"online_not_worse": True, "interpolation_not_worse": True, "coverage_ok": True}
+    assert out["adopt"] is True
+
+
+def test_judge_rejects_when_worse_beyond_two_standard_errors():
+    worse = _pairs([0.05, 0.06, 0.05, 0.06])
+    fine = _pairs([0.0, 0.01, -0.01, 0.0])
+    out = v.judge(worse, fine)
+    assert out["checks"]["online_not_worse"] is False
+    assert out["checks"]["interpolation_not_worse"] is True
+    assert out["adopt"] is False
+    out = v.judge(fine, worse)
+    assert out["checks"]["online_not_worse"] is True
+    assert out["checks"]["interpolation_not_worse"] is False
+
+
+@pytest.mark.parametrize("ratio,ok", [(2.0, True), (2.5, False), (1.9, True)])
+def test_judge_boundary_is_two_standard_errors(monkeypatch, ratio, ok):
+    from seiryoku import local_value
+
+    def fake_paired(rows, a, b):
+        return {"a": a, "b": b, "se_diff": {"mean": ratio * 0.5, "se": 0.5}}
+
+    monkeypatch.setattr(local_value, "paired", fake_paired)
+    rows = _pairs([0.0, 0.0])
+    out = v.judge(rows, rows)
+    # ちょうど2SEなら不合格にしない(「超えたら」不合格)
+    assert out["checks"]["online_not_worse"] is ok
+    assert out["checks"]["interpolation_not_worse"] is ok
+
+
+def test_judge_reports_summary_and_pairs_for_both_checks():
+    rows = _pairs([0.01, -0.01, 0.02, -0.02])
+    out = v.judge(rows, rows)
+    for k in ("online", "interpolation"):
+        assert [s["arm"] for s in out[k]["summary"]] == ["v4", "v4.1"]
+        assert (out[k]["paired"]["a"], out[k]["paired"]["b"]) == ("v4.1", "v4")
+
+
+def test_judge_coverage_threshold():
+    rows = _pairs([0.0, 0.01, -0.01, 0.0], inside41=False)
+    out = v.judge(rows, rows)
+    assert out["checks"]["coverage_ok"] is False
+    assert v.judge(rows, rows, min_coverage=0.0)["checks"]["coverage_ok"] is True
+    ok = _pairs([0.0, 0.01, -0.01, 0.0])
+    assert v.judge(ok, ok, min_coverage=1.0)["checks"]["coverage_ok"] is True
+
+
+def test_alerts_lists_only_changes_beyond_error():
+    result = {"tau": "2026-11-29", "parties": {
+        "参政党": {"changes": [
+            {"months": 1, "from": "2026-10-29", "dx": 0.25, "dx_sd": 0.05, "beyond_error": True},
+            {"months": 3, "from": "2026-08-29", "dx": 0.005, "dx_sd": 0.004, "beyond_error": False}]},
+        "公明党": {"changes": [
+            {"months": 6, "from": "2026-05-29", "dx": -0.02, "dx_sd": 0.005, "beyond_error": True}]}}}
+    assert v.alerts(result) == ["参政党: 1か月で+25.0ポイント(±10.0、2026-10-29→2026-11-29)",
+                                "公明党: 6か月で-2.0ポイント(±1.0、2026-05-29→2026-11-29)"]
+    result["parties"]["公明党"]["changes"][0]["beyond_error"] = False
+    result["parties"]["参政党"]["changes"][0]["beyond_error"] = False
+    assert v.alerts(result) == []
+
+
+def test_chart_writes_a_png(tmp_path):
+    s = [{"tau": f"2024-{m:02d}-28", "x": 0.05, "x_lo": 0.03, "x_hi": 0.07, "x_f": 0.05, "x_f_lo": 0.03,
+          "x_f_hi": 0.07} for m in range(1, 13)]
+    result = {"polls_last": "2024-12-28", "parties": {
+        "a": {"x": 0.05, "series": s, "changes": [{"beyond_error": True}]},
+        "b": {"x": 0.5, "series": s, "changes": []}}}
+    path = v.chart(result, tmp_path / "x.png")
+    assert path.exists() and path.stat().st_size > 1000
+
+
+@pytest.mark.parametrize("d,h,expect", [(date(2026, 11, 29), 1, date(2026, 10, 28)),
+                                        (date(2026, 3, 15), 6, date(2025, 9, 15))])
+def test_months_before(d, h, expect):
+    assert v._months_before(d, h) == expect
+
+
+def _setup_watch(tmp_path, monkeypatch, saved, fetched, changes):
+    from seiryoku.fetch import wikipedia_polls as wp
+
+    hist = tmp_path / "poll_history.json"
+    hist.write_text(json.dumps([{"firm": f, "end": e} for f, e in saved]))
+    monkeypatch.setattr(wp, "HISTORY_PATH", hist)
+    monkeypatch.setattr(wp, "from_json", lambda rows: [SimpleNamespace(**r) for r in rows])
+
+    def fake_update():
+        hist.write_text(json.dumps([{"firm": f, "end": e} for f, e in fetched]))
+        return {"last": fetched[-1][1]}
+
+    monkeypatch.setattr(wp, "update_history", fake_update)
+    calls = {"fit": 0, "notify": []}
+    monkeypatch.setattr(v, "OUT_DIR", tmp_path / "out")
+    monkeypatch.setattr(v, "refit_reason", lambda: None)
+    monkeypatch.setattr(v, "fit", lambda workers=None: calls.__setitem__("fit", calls["fit"] + 1))
+    calls_chart = []
+    monkeypatch.setattr(v, "chart", lambda r, path: calls_chart.append((r, path)) or path)
+    monkeypatch.setattr(v, "notify", lambda title, body: calls["notify"].append((title, body)))
+    result = {"tau": "2026-11-29", "parties": {"参政党": {"changes": changes}}}
+    monkeypatch.setattr(v, "now", lambda: result)
+    calls["chart"] = calls_chart
+    calls["result"] = result
+    return calls
+
+
+def test_watch_does_nothing_without_new_polls(tmp_path, monkeypatch):
+    calls = _setup_watch(tmp_path, monkeypatch, [("NHK", "2026-11-08")], [("NHK", "2026-11-08")], [])
+    monkeypatch.setattr(v, "now", lambda: pytest.fail("新しい調査がないのに計算した"))
+    assert v.watch() == []
+    assert calls["notify"] == [] and not (tmp_path / "out").exists()
+
+
+def test_watch_recomputes_and_notifies_only_changes_beyond_error(tmp_path, monkeypatch):
+    moved = [{"months": 1, "from": "2026-10-29", "dx": 0.02, "dx_sd": 0.005, "beyond_error": True}]
+    calls = _setup_watch(tmp_path, monkeypatch, [("NHK", "2026-11-08")],
+                         [("NHK", "2026-11-08"), ("Jiji Press", "2026-11-16")], moved)
+    lines = v.watch()
+    assert lines == ["参政党: 1か月で+2.0ポイント(±1.0、2026-10-29→2026-11-29)"]
+    saved = tmp_path / "out" / "now_2026-11-29.json"
+    assert json.loads(saved.read_text()) == calls["result"]
+    assert "参政党" in saved.read_text()
+    assert calls["chart"] == [(calls["result"], saved.with_suffix(".png"))]
+    assert calls["notify"][0][1].endswith(str(saved.with_suffix(".png")))
+    assert len(calls["notify"]) == 1 and "2026-11-29" in calls["notify"][0][0]
+    assert lines[0] in calls["notify"][0][1]
+    assert calls["fit"] == 0
+
+
+def test_watch_quiet_when_nothing_moved_and_refits_when_v3_was_refitted(tmp_path, monkeypatch):
+    still = [{"months": 1, "from": "2026-10-29", "dx": 0.001, "dx_sd": 0.005, "beyond_error": False}]
+    calls = _setup_watch(tmp_path, monkeypatch, [], [("NHK", "2026-11-08")], still)
+    monkeypatch.setattr(v, "refit_reason", lambda: "v3のパラメータが推定し直された")
+    assert v.watch() == []
+    assert calls["notify"] == [] and calls["fit"] == 1
+
+
+def test_refit_reason(tmp_path, monkeypatch):
+    from seiryoku import state_space_glm as glm_
+
+    monkeypatch.setattr(v, "PARAMS_PATH", tmp_path / "p.json")
+    monkeypatch.setattr(glm_, "load_params", lambda path: ({}, {"estimated_at": "2026-10-31"}, {}))
+    assert v.refit_reason() == "保存済みのv4.1のパラメータがない"
+    (tmp_path / "p.json").write_text(json.dumps({"meta": {"base_estimated_at": "2026-10-31"}}))
+    assert v.refit_reason() is None
+    (tmp_path / "p.json").write_text(json.dumps({"meta": {"base_estimated_at": "2026-02-28"}}))
+    assert "2026-10-31" in v.refit_reason()
