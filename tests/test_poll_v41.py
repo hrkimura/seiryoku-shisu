@@ -142,6 +142,14 @@ def _setup_watch(tmp_path, monkeypatch, saved, fetched, changes):
     calls_chart = []
     monkeypatch.setattr(v, "chart", lambda r, path: calls_chart.append((r, path)) or path)
     monkeypatch.setattr(v, "notify", lambda title, body: calls["notify"].append((title, body)))
+    monkeypatch.setattr(v, "STATE_PATH", tmp_path / "out" / "alert_state.json")
+    calls["update"] = []
+
+    def fake_write_update(r, moves):
+        calls["update"].append((r, moves))
+        return tmp_path / "d.md", tmp_path / "d.pdf"
+
+    monkeypatch.setattr(v, "write_update", fake_write_update)
     result = {"tau": "2026-11-29", "parties": {"参政党": {"changes": changes}}}
     monkeypatch.setattr(v, "now", lambda: result)
     calls["chart"] = calls_chart
@@ -166,10 +174,28 @@ def test_watch_recomputes_and_notifies_only_changes_beyond_error(tmp_path, monke
     assert json.loads(saved.read_text()) == calls["result"]
     assert "参政党" in saved.read_text()
     assert calls["chart"] == [(calls["result"], saved.with_suffix(".png"))]
-    assert calls["notify"][0][1].endswith(str(saved.with_suffix(".png")))
+    assert calls["notify"][0][1].endswith(f"下書き: {tmp_path / 'd.pdf'}")
     assert len(calls["notify"]) == 1 and "2026-11-29" in calls["notify"][0][0]
     assert lines[0] in calls["notify"][0][1]
+    assert calls["update"] == [(calls["result"], {("参政党", 1)})]
     assert calls["fit"] == 0
+    # 同じ動きが続いている間は、次の調査が来ても知らせない
+    calls["notify"].clear()
+    from seiryoku.fetch import wikipedia_polls as wp
+
+    wp.update_history = lambda: (wp.HISTORY_PATH.write_text(json.dumps(
+        [{"firm": "NHK", "end": "2026-11-08"}, {"firm": "Jiji Press", "end": "2026-11-16"},
+         {"firm": "NHK", "end": "2026-12-06"}])), {"last": "2026-12-06"})[1]
+    assert v.watch() == []
+    assert calls["notify"] == [] and len(calls["update"]) == 1
+
+
+def test_watch_says_when_the_pdf_could_not_be_made(tmp_path, monkeypatch):
+    moved = [{"months": 3, "from": "2026-08-28", "dx": -0.02, "dx_sd": 0.005, "beyond_error": True}]
+    calls = _setup_watch(tmp_path, monkeypatch, [], [("NHK", "2026-11-08")], moved)
+    monkeypatch.setattr(v, "write_update", lambda r, moves: (tmp_path / "d.md", None))
+    v.watch()
+    assert calls["notify"][0][1].endswith(f"下書き: {tmp_path / 'd.md'}(PDFは作れなかった)")
 
 
 def test_watch_quiet_when_nothing_moved_and_refits_when_v3_was_refitted(tmp_path, monkeypatch):
@@ -228,3 +254,205 @@ def test_judge_realtime_separates_horizons_and_uses_two_sided_p():
     # 両側p≈0.0455で、0.05をわずかに下回る
     rows = {"2025-06-30": {"p": [{"months": 1, "from": "2025-05-31", "dz": 0.2, "dz_sd": 0.1}]}}
     assert len(v.judge_realtime(rows, set())) == 1
+
+
+def test_detection_months_keeps_only_moves_without_elections_once_each():
+    rt = {"hits": [{"party": "a", "tau": "2025-06-30", "election": False},
+                   {"party": "a", "tau": "2025-06-30", "election": False},
+                   {"party": "a", "tau": "2025-04-30", "election": False},
+                   {"party": "a", "tau": "2025-08-31", "election": True},
+                   {"party": "b", "tau": "2025-08-31", "election": True}]}
+    assert v.detection_months(rt) == {"a": ["2025-04-30", "2025-06-30"]}
+
+
+def test_history_chart_writes_a_png(tmp_path):
+    s = [{"tau": f"2024-{m:02d}-28", "x": 0.05, "x_lo": 0.03, "x_hi": 0.07} for m in range(1, 13)]
+    result = {"parties": {"a": {"x": 0.05, "series": s}, "b": {"x": 0.5, "series": s}, "c": {"x": 0.1, "series": s}}}
+    rt = {"hits": [{"party": "a", "tau": "2024-06-28", "election": False}]}
+    path = v.history_chart(result, rt, [date(2024, 7, 7), date(2020, 1, 1)], tmp_path / "h.png", since="2024-01-01")
+    assert path.exists() and path.stat().st_size > 1000
+
+
+def test_party_colors_are_fixed_per_party_and_survive_exclusion():
+    all_ = v.party_colors(list(v.PARTY_ORDER))
+    some = v.party_colors(["参政党", "日本維新の会"])
+    assert some == {"参政党": all_["参政党"], "日本維新の会": all_["日本維新の会"]}
+    assert all_["自由民主党"] == v.PALETTE[0] and all_["いのちの党"] == v.PALETTE[7]
+    assert len(set(all_.values())) == 8
+    assert v.party_colors(["新党B", "新党A"]) == {"新党B": "#666666", "新党A": "#666666"}
+
+
+def test_spread_labels_keeps_order_and_minimum_gap():
+    ys = [7.0, 6.2, 0.6, 5.3, 6.9]
+    out = v.spread_labels(ys, 1.0)
+    assert out[2] == 0.6 and out[3] == 5.3
+    assert out[1] == pytest.approx(6.3) and out[4] == pytest.approx(7.3) and out[0] == pytest.approx(8.3)
+    srt = sorted(out)
+    assert all(b - a >= 1.0 - 1e-9 for a, b in zip(srt, srt[1:]))
+    assert v.spread_labels([1.0, 5.0], 1.0) == [1.0, 5.0]
+
+
+def test_overlay_chart_writes_a_png_with_exclusion(tmp_path):
+    s = [{"tau": f"2024-{m:02d}-28", "x": 0.05 * m / 12} for m in range(1, 13)]
+    result = {"parties": {"自由民主党": {"x": 0.6, "series": s}, "参政党": {"x": 0.04, "series": s}}}
+    for ex, log in (((), False), (("自由民主党",), True)):
+        path = v.overlay_chart(result, tmp_path / f"o{len(ex)}.png", [date(2024, 7, 7)], exclude=ex,
+                               since="2024-01-01", log=log)
+        assert path.exists() and path.stat().st_size > 1000
+
+
+def test_spread_labels_moves_the_second_lowest_too():
+    assert v.spread_labels([1.5, 1.0], 1.0) == [2.0, 1.0]
+
+
+def _res(**moves):
+    """moves: 党 -> (dx, beyond) の組の列"""
+    return {"tau": "2026-11-29", "parties": {
+        p: {"x": 0.05, "x_lo": 0.03, "x_hi": 0.08,
+            "changes": [{"months": 3, "from": "2026-08-28", "dx": dx, "dx_sd": 0.004, "beyond_error": b}
+                        for dx, b in cs]} for p, cs in moves.items()}}
+
+
+def test_moving_and_new_moves_track_party_and_direction(tmp_path):
+    st = tmp_path / "s" / "state.json"
+    r1 = _res(参政党=[(0.02, True), (0.01, False)], 公明党=[(-0.01, False)])
+    assert v.moving(r1) == {("参政党", 1)}
+    assert v.new_moves(r1, st) == {("参政党", 1)}
+    assert json.loads(st.read_text()) == {"tau": "2026-11-29", "moving": [["参政党", 1]]}
+    assert v.new_moves(r1, st) == set()
+    # 向きが変わったら新しい動き
+    r2 = _res(参政党=[(-0.02, True)], 公明党=[(-0.02, True)])
+    assert v.new_moves(r2, st) == {("参政党", -1), ("公明党", -1)}
+    # いったん誤差の範囲に戻ってから再び超えたら、また知らせる
+    assert v.new_moves(_res(参政党=[(0.0, False)]), st) == set()
+    assert v.new_moves(r2, st) == {("参政党", -1), ("公明党", -1)}
+
+
+def test_update_markdown_lists_only_new_moves_and_all_values():
+    r = _res(参政党=[(0.012, True)], 公明党=[(-0.02, True)], 自由民主党=[(0.0, False)])
+    r["parties"]["自由民主党"]["x"] = 0.65
+    md = v.update_markdown(r, {("参政党", 1)}, None)
+    assert md.startswith("# 参政の党勢が誤差を超えて動きました(党勢指数v4.1、2026年11月29日まで)\n")
+    assert "- 参政: 3か月(8月28日から)で+1.2ポイント(誤差は±0.8)" in md
+    assert "- 公明: 3か月" not in md
+    assert "紹介記事(【紹介記事のURL】)" in md
+    vals = [ln for ln in md.splitlines() if ln.startswith("- ") and "%(" in ln]
+    assert vals[0].startswith("- 自民: 65.0%(3.0〜8.0%)") and len(vals) == 3
+    md2 = v.update_markdown(r, {("公明党", -1), ("参政党", 1)}, "https://note.com/x")
+    assert md2.startswith("# 参政・公明の党勢")
+    assert "[紹介記事](https://note.com/x)" in md2
+    assert "- 公明: 3か月(8月28日から)で-2.0ポイント" in md2
+    assert "v41_no_ldp" not in md2
+    for h in ("## 著作権について", "## AI活用について", "images/v41_all.png", "images/v41_bands.png"):
+        assert h in md2
+
+
+def test_md_to_tex_converts_headings_lists_figures_and_links():
+    md = "\n".join(["# 題 50%", "", "本文の[リンク](https://a.b/c_d)。", "- 項目1", "- 項目2", "後", "## 節",
+                     "![](images/x.png)", "*図1 説明&*", "- 最後の項目"])
+    tex = v.md_to_tex(md)
+    assert r"\title{題 50\%}" in tex
+    assert r"本文の\href{https://a.b/c_d}{リンク}。" in tex
+    assert "\\begin{itemize}[nosep]\n\\item 項目1\n\\item 項目2\n\\end{itemize}\n後" in tex
+    assert r"\section*{節}" in tex
+    assert r"\includegraphics[width=\textwidth]{images/x.png}" in tex
+    assert r"\caption*{図1 説明\&}" in tex
+    assert "*図1" not in tex
+    assert tex.rstrip().endswith("\\item 最後の項目\n\\end{itemize}\n\\end{document}")
+
+
+def test_build_pdf_and_write_update(tmp_path, monkeypatch):
+    import shutil
+
+    if shutil.which("lualatex") is None:
+        pytest.skip("lualatexがない")
+    s = [{"tau": f"2024-{m:02d}-28", "x": 0.05, "x_lo": 0.03, "x_hi": 0.07} for m in range(1, 13)]
+    r = _res(参政党=[(0.012, True)], 自由民主党=[(0.0, False)])
+    for p in r["parties"].values():
+        p["series"] = s
+    monkeypatch.setattr(v, "INTRO_URL_PATH", tmp_path / "none.txt")
+    md, pdf = v.write_update(r, {("参政党", 1)}, out_dir=tmp_path / "u", elections=[date(2024, 7, 7)])
+    assert md.exists() and (tmp_path / "u" / "v41_update_draft_for_note.md").exists()
+    assert pdf is not None and pdf.exists()
+    for f in ("v41_all.png", "v41_bands.png"):
+        assert (tmp_path / "u" / "images" / f).exists()
+    (tmp_path / "u" / "bad.md").write_text("# 題\n本文 \\ と %\n")
+    good = v.build_pdf(tmp_path / "u" / "bad.md")
+    assert good is not None and good.exists()
+    import subprocess
+
+    monkeypatch.setattr(subprocess, "run", lambda *a, **k: SimpleNamespace(returncode=1))
+    assert v.build_pdf(tmp_path / "u" / "bad.md") is None
+
+
+def test_tex_inline_escapes_special_characters():
+    assert v._tex_inline(r"a\b 5% A&B #1 x_y") == r"a\textbackslash{}b 5\% A\&B \#1 x\_y"
+
+
+def test_md_to_tex_exact_output():
+    md = "\n".join(["# 題", "最初の行", "- a", "", "## 節", "![](images/x.png)", "*図1 説明*", "後",
+                    "![](images/y.png)"])
+    expect = "\n".join([
+        r"\documentclass[a4paper,11pt]{ltjsarticle}",
+        r"\usepackage{geometry,enumitem,graphicx,float,caption,hyperref}", r"\geometry{margin=25mm}",
+        r"\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=black}", r"\title{題}\author{}\date{}",
+        r"\begin{document}", r"\maketitle", "", "最初の行", r"\begin{itemize}[nosep]", r"\item a",
+        r"\end{itemize}", "", r"\section*{節}", r"\begin{figure}[H]\centering",
+        r"\includegraphics[width=\textwidth]{images/x.png}", r"\caption*{図1 説明}", r"\end{figure}", "後",
+        r"\begin{figure}[H]\centering", r"\includegraphics[width=\textwidth]{images/y.png}", r"\caption*{}",
+        r"\end{figure}", r"\end{document}"]) + "\n"
+    assert v.md_to_tex(md) == expect
+
+
+def test_update_markdown_full_text_is_stable():
+    r = _res(参政党=[(0.25, True), (0.1, False)], 自由民主党=[(0.0, False)])
+    r["parties"]["自由民主党"].update(x=0.65, x_lo=0.475, x_hi=0.795)
+    r["parties"]["参政党"].update(x=0.038, x_lo=0.3, x_hi=0.06)
+    md = v.update_markdown(r, {("参政党", 1)}, "https://note.com/x")
+    assert md.splitlines()[:21] == [
+        "# 参政の党勢が誤差を超えて動きました(党勢指数v4.1、2026年11月29日まで)", "",
+        "各社の世論調査と国政選挙から推定する党勢指数v4.1で、2026年11月29日までの調査により、次の変化が誤差"
+        "(±2SD)を超えました。v4.1の作りと過去の推移は、[紹介記事](https://note.com/x)にまとめています。", "",
+        "- 参政: 3か月(8月28日から)で+25.0ポイント(誤差は±0.8)", "",
+        "値は衆院の議席の割合に換算したものです。8党を同時に見ているので、多重比較の補正をかけています。", "",
+        "## 各党の現在の値", "", "2026年11月29日までの調査による、各党の議席の割合です。括弧内は±2SDの範囲です。", "",
+        "- 自民: 65.0%(47.5〜79.5%)", "- 参政: 3.8%(30.0〜6.0%)", "", "## 推移", "",
+        "![](images/v41_all.png)", "*図1 全党の推移(衆院の議席の割合、%、対数目盛り)。破線は国政選挙。*", "",
+        "![](images/v41_bands.png)"]
+    assert md.splitlines()[21:24] == ["*図2 党ごとの推移と±2SDの帯。破線は国政選挙。*", "", "## 読み方の注意"]
+    assert md.endswith("計算結果をひな形に入れて自動で作ったものです。\n")
+    assert "紹介記事(【紹介記事のURL】)" in v.update_markdown(r, {("参政党", 1)}, None)
+
+
+def test_update_markdown_orders_unknown_parties_last_and_keeps_their_names():
+    r = _res(新党X=[(0.02, True)], 公明党=[(0.02, True)])
+    md = v.update_markdown(r, {("新党X", 1), ("公明党", 1)}, None)
+    assert md.startswith("# 公明・新党Xの党勢")
+    assert "- 新党X: 3か月" in md and "- 新党X: 5.0%" in md
+
+
+def test_write_update_paths_charts_and_intro_url(tmp_path, monkeypatch):
+    calls = []
+    monkeypatch.setattr(v, "overlay_chart", lambda r, path, el, exclude=(), log=False: calls.append(
+        ("overlay", path.name, el, exclude, log)))
+    monkeypatch.setattr(v, "history_chart", lambda r, rt, el, path: calls.append(("bands", path.name, el, rt)))
+    monkeypatch.setattr(v, "national_dates", lambda: [date(2025, 7, 20)])
+    monkeypatch.setattr(v, "build_pdf", lambda md: md.with_suffix(".pdf"))
+    monkeypatch.setattr(v, "UPDATES_DIR", tmp_path / "updates")
+    url = tmp_path / "url.txt"
+    url.write_text("https://note.com/intro\n")
+    monkeypatch.setattr(v, "INTRO_URL_PATH", url)
+    r = _res(参政党=[(0.02, True)])
+    md, pdf = v.write_update(r, {("参政党", 1)})
+    assert md == tmp_path / "updates" / "2026-11-29" / "v41_update_draft.md"
+    assert pdf == md.with_suffix(".pdf")
+    assert (md.parent / "images").is_dir() and md.with_name("v41_update_draft_for_note.md").exists()
+    assert "[紹介記事](https://note.com/intro)" in md.read_text(encoding="utf-8")
+    el = [date(2025, 7, 20)]
+    assert calls == [("overlay", "v41_all.png", el, (), True),
+                     ("bands", "v41_bands.png", el, {"hits": []})]
+    # 2回目(同じ日付のフォルダがある)でも失敗しない
+    v.write_update(r, {("参政党", 1)})
+    url.write_text("\n")
+    md, _ = v.write_update(r, {("参政党", 1)})
+    assert "【紹介記事のURL】" in md.read_text(encoding="utf-8")

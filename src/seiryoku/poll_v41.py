@@ -328,9 +328,154 @@ def notify(title: str, body: str) -> None:
     subprocess.run(["notify-send", "--app-name=党勢指数", "--expire-time=0", title, body], check=False)
 
 
+NOTES_DIR = ROOT / "notes"
+UPDATES_DIR = NOTES_DIR / "v41_updates"
+STATE_PATH = OUT_DIR / "alert_state.json"
+INTRO_URL_PATH = NOTES_DIR / "v41_intro_url.txt"
+
+
+def moving(result: dict) -> set[tuple[str, int]]:
+    """どれかの期間で誤差を超えて動いた(党, 向き)。向きは+1か-1。"""
+    return {(party, 1 if c["dx"] > 0 else -1) for party, r in result["parties"].items()
+            for c in r["changes"] if c["beyond_error"]}
+
+
+def new_moves(result: dict, state_path: Path) -> set[tuple[str, int]]:
+    """前回の確認では誤差の範囲だった(党, 向き)のうち、今回誤差を超えたもの。同じ動きが続く間は
+    毎回知らせないためのもの。今回の状態をstate_pathに書き残す。"""
+    prev = set()
+    if state_path.exists():
+        prev = {(p, s) for p, s in json.loads(state_path.read_text())["moving"]}
+    now_ = moving(result)
+    state_path.parent.mkdir(parents=True, exist_ok=True)
+    state_path.write_text(json.dumps({"tau": result["tau"], "moving": sorted(now_)}, ensure_ascii=False))
+    return now_ - prev
+
+
+def update_markdown(result: dict, moves: set[tuple[str, int]], intro_url: str | None) -> str:
+    """誤差を超えた動きを知らせる記事の下書き(定型の文面に数値と図を入れたもの)。"""
+    parties = sorted({p for p, _ in moves}, key=lambda p: PARTY_ORDER.index(p) if p in PARTY_ORDER else 99)
+    who = "・".join(SHORT.get(p, p) for p in parties)
+    d = date.fromisoformat(result["tau"])
+    day = f"{d.year}年{d.month}月{d.day}日"
+    intro = f"[紹介記事]({intro_url})" if intro_url else "紹介記事(【紹介記事のURL】)"
+    lines = [f"# {who}の党勢が誤差を超えて動きました(党勢指数v4.1、{day}まで)", "",
+             f"各社の世論調査と国政選挙から推定する党勢指数v4.1で、{day}までの調査により、次の変化が誤差"
+             f"(±2SD)を超えました。v4.1の作りと過去の推移は、{intro}にまとめています。", ""]
+    for p in parties:
+        for c in result["parties"][p]["changes"]:
+            if c["beyond_error"] and (p, 1 if c["dx"] > 0 else -1) in moves:
+                f0 = date.fromisoformat(c["from"])
+                lines.append(f"- {SHORT.get(p, p)}: {c['months']}か月({f0.month}月{f0.day}日から)で"
+                             f"{c['dx'] * 100:+.1f}ポイント(誤差は±{2 * c['dx_sd'] * 100:.1f})")
+    lines += ["", "値は衆院の議席の割合に換算したものです。8党を同時に見ているので、多重比較の補正をかけています。", "",
+              "## 各党の現在の値", "", f"{day}までの調査による、各党の議席の割合です。括弧内は±2SDの範囲です。", ""]
+    for p, r in sorted(result["parties"].items(), key=lambda kv: -kv[1]["x"]):
+        lines.append(f"- {SHORT.get(p, p)}: {100 * r['x']:.1f}%({100 * r['x_lo']:.1f}〜{100 * r['x_hi']:.1f}%)")
+    lines += ["", "## 推移", "",
+              "![](images/v41_all.png)", "*図1 全党の推移(衆院の議席の割合、%、対数目盛り)。破線は国政選挙。*", "",
+              "![](images/v41_bands.png)", "*図2 党ごとの推移と±2SDの帯。破線は国政選挙。*", "",
+              "## 読み方の注意", "",
+              "- 直近の値は、後の調査が加わると少し変わります",
+              "- 選挙の議席の予測ではありません。支持率の動きを議席の割合の目盛りに換算したものです", "",
+              "## 著作権について", "",
+              "分析のコードは[GitHub](https://github.com/hrkimura/seiryoku-shisu)にMITライセンスで公開し、"
+              "自由に使ってもらって構いません。ただしこの記事の文章と図の著作権は放棄していません。政党支持率の"
+              "数値は、英語版Wikipedia「Opinion polling for the next Japanese general election」などの表"
+              "(CC BY-SA 4.0)から取得しました。元の調査は各報道機関によるものです。", "",
+              "## AI活用について", "",
+              "分析の設計・実装と、この記事の文面のひな形には、AI(Claude)を活用しています。この記事は、"
+              "計算結果をひな形に入れて自動で作ったものです。", ""]
+    return "\n".join(lines)
+
+
+def _tex_inline(t: str) -> str:
+    import re
+
+    t = t.replace("\\", "\\textbackslash{}").replace("%", "\\%").replace("&", "\\&").replace("#", "\\#").replace("_", "\\_")
+    return re.sub(r"\[([^\]]+)\]\(([^)]+)\)",
+                  lambda m: "\\href{%s}{%s}" % (m.group(2).replace("\\_", "_"), m.group(1)), t)
+
+
+def md_to_tex(md: str) -> str:
+    """note用の下書き(見出し・箇条書き・画像とキャプション・リンクだけ)を、確認用PDFのTeXにする。"""
+    import re
+
+    src = md.splitlines()
+    out = [r"\documentclass[a4paper,11pt]{ltjsarticle}",
+           r"\usepackage{geometry,enumitem,graphicx,float,caption,hyperref}", r"\geometry{margin=25mm}",
+           r"\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=black}",
+           r"\title{%s}\author{}\date{}" % _tex_inline(src[0].removeprefix("# ")), r"\begin{document}", r"\maketitle", ""]
+    in_list = False
+    i = 1
+    while i < len(src):
+        line = src[i]
+        if line.startswith("- "):
+            if not in_list:
+                out.append(r"\begin{itemize}[nosep]")
+                in_list = True
+            out.append(r"\item " + _tex_inline(line[2:]))
+            i += 1
+            continue
+        if in_list:
+            out.append(r"\end{itemize}")
+            in_list = False
+        if line.startswith("## "):
+            out.append(r"\section*{%s}" % _tex_inline(line[3:]))
+        elif line.startswith("!["):
+            img = re.search(r"\(([^)]+)\)", line).group(1)
+            cap = src[i + 1].strip("*") if i + 1 < len(src) else ""
+            out += [r"\begin{figure}[H]\centering", r"\includegraphics[width=\textwidth]{%s}" % img,
+                    r"\caption*{%s}" % _tex_inline(cap), r"\end{figure}"]
+            i += 1
+        else:
+            out.append(_tex_inline(line))
+        i += 1
+    if in_list:
+        out.append(r"\end{itemize}")
+    out.append(r"\end{document}")
+    return "\n".join(out) + "\n"
+
+
+def build_pdf(md_path: Path) -> Path | None:
+    """下書きの隣に確認用のPDFを作る。lualatexが失敗したらNone。"""
+    import subprocess
+
+    tex = md_path.with_suffix(".tex")
+    tex.write_text(md_to_tex(md_path.read_text(encoding="utf-8")), encoding="utf-8")
+    for _ in range(2):
+        r = subprocess.run(["lualatex", "-interaction=nonstopmode", tex.name], cwd=tex.parent,
+                           capture_output=True, text=True)
+    pdf = tex.with_suffix(".pdf")
+    return pdf if r.returncode == 0 and pdf.exists() else None
+
+
+def national_dates() -> list[date]:
+    _, full, _, _, _ = load_inputs()
+    return sorted({o.events[i].vote_date for o in full.values()
+                   for i, lv in enumerate(o.level) if lv in ss.NATIONAL_LEVELS})
+
+
+def write_update(result: dict, moves: set[tuple[str, int]], out_dir: Path | None = None,
+                 elections: list[date] | None = None) -> tuple[Path, Path | None]:
+    """notes/v41_updates/<tau>/ に記事の下書き・note用ファイル・図・確認用PDFを作る。"""
+    from .note_export import export
+
+    d = out_dir or UPDATES_DIR / result["tau"]
+    (d / "images").mkdir(parents=True, exist_ok=True)
+    elections = national_dates() if elections is None else elections
+    overlay_chart(result, d / "images" / "v41_all.png", elections, log=True)
+    history_chart(result, {"hits": []}, elections, d / "images" / "v41_bands.png")
+    url = INTRO_URL_PATH.read_text().strip() if INTRO_URL_PATH.exists() else None
+    md = d / "v41_update_draft.md"
+    md.write_text(update_markdown(result, moves, url or None), encoding="utf-8")
+    export(md)
+    return md, build_pdf(md)
+
+
 def watch(workers: int | None = None) -> list[str]:
-    """英語版Wikipediaの支持率の表を取り直し、新しい調査があればv4.1を計算し直す。誤差を超えて
-    動いた党があればデスクトップに知らせる。戻り値は知らせた行。"""
+    """英語版Wikipediaの支持率の表を取り直し、新しい調査があればv4.1を計算し直す。前回は誤差の範囲
+    だった党が誤差を超えて動いたら、記事の下書きを作ってデスクトップに知らせる。戻り値は知らせた行。"""
     from .fetch.wikipedia_polls import HISTORY_PATH, from_json, update_history
 
     def keys():
@@ -356,9 +501,165 @@ def watch(workers: int | None = None) -> list[str]:
     chart(r, path.with_suffix(".png"))
     lines = alerts(r)
     print("\n".join(lines) or "誤差を超えて動いた党はない")
-    if lines:
-        notify(f"党勢指数v4.1: 誤差を超えた変化({r['tau']})", "\n".join(lines) + f"\n{path.with_suffix('.png')}")
+    moves = new_moves(r, STATE_PATH)
+    if not moves:
+        return []
+    parties = {p for p, _ in moves}
+    lines = [ln for ln in lines if ln.split(":")[0] in parties]
+    md, pdf = write_update(r, moves)
+    notify(f"党勢指数v4.1: 誤差を超えた変化({r['tau']})",
+           "\n".join(lines) + f"\n下書き: {pdf or md}" + ("" if pdf else "(PDFは作れなかった)"))
     return lines
+
+
+def detection_months(realtime_result: dict) -> dict[str, list[str]]:
+    """党ごとの、期間に国政選挙を含まない変化が誤差を超えた月末(重複なし、昇順)。"""
+    out: dict[str, set[str]] = {}
+    for h in realtime_result["hits"]:
+        if not h["election"]:
+            out.setdefault(h["party"], set()).add(h["tau"])
+    return {p: sorted(ms) for p, ms in out.items()}
+
+
+def history_chart(result: dict, realtime_result: dict, national_dates: list[date], path: Path,
+                  since: str = "2021-10-01") -> Path:
+    """記事用の図。党ごとに、全データによる党勢と±2SDの帯、国政選挙の日(破線)、その時点までの
+    データだけで誤差を超えた変化と判定された月(橙の点)を描く。"""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.dates import DateFormatter, MonthLocator
+
+    plt.rcParams["font.family"] = "Noto Sans CJK JP"
+    hits = detection_months(realtime_result)
+    parties = sorted(result["parties"], key=lambda p: -result["parties"][p]["x"])
+    cols = 2
+    rows = math.ceil(len(parties) / cols)
+    fig, axes = plt.subplots(rows, cols, figsize=(5.2 * cols, 2.3 * rows), squeeze=False)
+    for ax, party in zip(axes.flat, parties):
+        s = [r for r in result["parties"][party]["series"] if r["tau"] >= since]
+        t = [date.fromisoformat(r["tau"]) for r in s]
+        x = {r["tau"]: 100 * r["x"] for r in s}
+        for d in national_dates:
+            if t[0] <= d <= t[-1]:
+                ax.axvline(d, color="#9c9c9c", linewidth=0.8, linestyle=(0, (3, 3)))
+        ax.fill_between(t, [100 * r["x_lo"] for r in s], [100 * r["x_hi"] for r in s],
+                        color="#257de0", alpha=0.18, linewidth=0)
+        ax.plot(t, [100 * r["x"] for r in s], color="#257de0", linewidth=2)
+        ms = [m for m in hits.get(party, []) if m in x]
+        ax.plot([date.fromisoformat(m) for m in ms], [x[m] for m in ms], "o", color="#f47230",
+                markersize=6, markeredgecolor="white", markeredgewidth=1)
+        ax.set_title(f"{party}  {100 * result['parties'][party]['x']:.1f}%", fontsize=10, color="#191919", loc="left")
+        ax.set_ylim(bottom=0)
+        ax.grid(axis="y", color="#e5e5e5", linewidth=0.8)
+        for side in ("top", "right"):
+            ax.spines[side].set_visible(False)
+        ax.tick_params(labelsize=8, colors="#666666")
+        ax.xaxis.set_major_locator(MonthLocator(bymonth=(1,)))
+        ax.xaxis.set_major_formatter(DateFormatter("%Y"))
+        ax.set_xlim(t[0], t[-1])
+    for ax in list(axes.flat)[len(parties):]:
+        ax.set_visible(False)
+    from matplotlib.lines import Line2D
+
+    handles = [Line2D([], [], color="#257de0", linewidth=2, label="党勢(帯は±2SD)"),
+               Line2D([], [], marker="o", linestyle="", color="#f47230", markeredgecolor="white",
+                      label="その時点で誤差を超えた変化と判定した月"),
+               Line2D([], [], color="#9c9c9c", linewidth=0.8, linestyle=(0, (3, 3)), label="国政選挙")]
+    fig.legend(handles=handles, loc="upper left", ncol=3, fontsize=9, frameon=False, bbox_to_anchor=(0.01, 0.995))
+    fig.tight_layout(rect=(0, 0, 1, 0.96))
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+    return path
+
+
+PARTY_ORDER = ("自由民主党", "日本維新の会", "国民民主党", "立憲民主党", "参政党", "公明党", "日本共産党", "いのちの党")
+# dataviz の基準パレットの順番(隣り合う色の区別は検証済み)。党ごとに固定し、党を外した図でも塗り直さない
+PALETTE = ("#257de0", "#f47230", "#00b894", "#f2a600", "#ee7fac", "#008a17", "#6a4ce2", "#ec4647")
+SHORT = {"自由民主党": "自民", "日本維新の会": "維新", "国民民主党": "国民", "立憲民主党": "立憲", "参政党": "参政",
+         "公明党": "公明", "日本共産党": "共産", "いのちの党": "いのち"}
+
+
+def party_colors(parties) -> dict[str, str]:
+    """PARTY_ORDERの党は決まった色、それ以外の党は残りの色を名前順に割り当てる。"""
+    out = {p: PALETTE[i] for i, p in enumerate(PARTY_ORDER)}
+    rest = iter(PALETTE[len(PARTY_ORDER):])
+    for p in sorted(set(parties) - set(out)):
+        out[p] = next(rest, "#666666")
+    return {p: out[p] for p in parties}
+
+
+def spread_labels(ys: list[float], gap: float) -> list[float]:
+    """線の端の党名が重ならないよう、下から順に間隔gap以上あける。元の並びの順で返す。"""
+    order = sorted(range(len(ys)), key=lambda i: ys[i])
+    out = list(ys)
+    for k in range(1, len(order)):
+        i, j = order[k], order[k - 1]
+        out[i] = max(out[i], out[j] + gap)
+    return out
+
+
+def overlay_chart(result: dict, path: Path, national_dates: list[date], exclude: tuple[str, ...] = (),
+                  since: str = "2021-10-01", log: bool = False) -> Path:
+    """全党を1枚に重ねた図(帯なし)。excludeの党は描かない。線の端に党名を置く。logなら縦軸を対数にし、
+    小さな党の動きも比(何倍になったか)で比べられるようにする。"""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.dates import DateFormatter, MonthLocator, date2num
+    from matplotlib.ticker import NullLocator
+
+    plt.rcParams["font.family"] = "Noto Sans CJK JP"
+    parties = [p for p in result["parties"] if p not in exclude]
+    colors = party_colors(parties)
+    fig, ax = plt.subplots(figsize=(10, 5.2))
+    fig.subplots_adjust(right=0.88)
+    ends = []
+    t_min = t_max = None
+    for p in sorted(parties, key=lambda p: -result["parties"][p]["x"]):
+        s = [r for r in result["parties"][p]["series"] if r["tau"] >= since]
+        t = [date.fromisoformat(r["tau"]) for r in s]
+        y = [100 * r["x"] for r in s]
+        ax.plot(t, y, color=colors[p], linewidth=2, label=SHORT.get(p, p))
+        ends.append((p, t[-1], y[-1]))
+        t_min = min(t_min or t[0], t[0])
+        t_max = max(t_max or t[-1], t[-1])
+    for d in national_dates:
+        if t_min <= d <= t_max:
+            ax.axvline(d, color="#9c9c9c", linewidth=0.8, linestyle=(0, (3, 3)), zorder=0)
+    if log:
+        ax.set_yscale("log")
+        lo, hi = ax.get_ylim()
+        ticks = [v for v in (0.5, 1, 2, 5, 10, 20, 50) if lo <= v <= hi]
+        ax.set_yticks(ticks, [f"{v:g}" for v in ticks])
+        ax.yaxis.set_minor_locator(NullLocator())
+        span = math.log10(hi) - math.log10(lo)
+        ys = [10 ** y for y in spread_labels([math.log10(y) for _, _, y in ends], gap=span * 0.035)]
+    else:
+        ax.set_ylim(bottom=0)
+        ys = spread_labels([y for _, _, y in ends], gap=ax.get_ylim()[1] * 0.035)
+    for (p, t, y), yl in zip(ends, ys):
+        ax.text(date2num(t) + 12, yl, f"{SHORT.get(p, p)} {y:.1f}", va="center", fontsize=9, color="#191919",
+                clip_on=False)
+    ax.set_xlim(t_min, t_max)
+    ax.set_ylabel("衆院の議席の割合(%、対数目盛り)" if log else "衆院の議席の割合(%)", fontsize=10, color="#666666")
+    ax.grid(axis="y", color="#e5e5e5", linewidth=0.8)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    ax.tick_params(labelsize=9, colors="#666666")
+    ax.xaxis.set_major_locator(MonthLocator(bymonth=(1,)))
+    ax.xaxis.set_major_formatter(DateFormatter("%Y"))
+    ax.xaxis.set_minor_locator(MonthLocator(bymonth=(3, 5, 7, 9, 11)))
+    ax.xaxis.set_minor_formatter(DateFormatter("%-m"))
+    ax.tick_params(axis="x", which="minor", labelsize=7, colors="#9c9c9c")
+    ax.tick_params(axis="x", which="major", length=6)
+    ax.legend(loc="upper left", ncol=len(parties), fontsize=9, frameon=False, bbox_to_anchor=(0, 1.08))
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+    return path
 
 
 def main(argv: list[str] | None = None) -> None:
