@@ -1,5 +1,5 @@
 \documentclass[a4paper,11pt]{ltjsarticle}
-\usepackage{geometry,enumitem,graphicx,float,caption,hyperref,booktabs}
+\usepackage{geometry,enumitem,graphicx,float,caption,hyperref}
 \geometry{margin=25mm}
 \hypersetup{colorlinks=true,urlcolor=blue,linkcolor=black}
 \title{世論調査の平均に、誤差の帯と議席の目盛りをつける(党勢指数v4.1)}\author{}\date{}
@@ -92,6 +92,17 @@ v4.1で足したのは、次の3つです。
 \item 共産: 1.4\%(0.6〜3.3\%)
 \item いのちの党: 0.6\%(0.3〜1.0\%)
 \end{itemize}
+
+誤差を考慮すると、この並びは次の4つの群に分かれます。同じ群の中の順位は誤差の範囲で、区別できません。全ての2党の組(28組)を同時に比べるので、多重比較の補正をかけています。
+
+\begin{itemize}[nosep]
+\item 第1群: 自民
+\item 第2群: 維新・国民・立憲・参政・公明
+\item 第3群: 立憲・参政・公明・共産
+\item 第4群: 共産・いのちの党
+\end{itemize}
+
+言えるのは、自民が他の全ての党より上であること、維新と国民が共産より上であること、いのちの党が共産以外の全ての党より下であることです。2位の維新から6位の公明までの順位は、どの2党を比べても誤差の範囲です。立憲・参政・公明は第2群と第3群の両方に入っていて、維新・国民とも共産とも区別できません。ただし、立憲と共産の差は区別できるかどうかの境目にほぼ重なっていて、調査が1つ加わるだけで判定が変わりうる程度です。
 
 1・3・6か月のどの期間でも、誤差を超えて動いた党はありません。目立つのは、参政の1か月の+0.5ポイント(誤差は±0.6)です。11月後半の調査で上がっていますが、まだ誤差の範囲です。
 

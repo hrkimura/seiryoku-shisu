@@ -308,7 +308,7 @@ def test_spread_labels_moves_the_second_lowest_too():
 def _res(**moves):
     """moves: 党 -> (dx, beyond) の組の列"""
     return {"tau": "2026-11-29", "parties": {
-        p: {"x": 0.05, "x_lo": 0.03, "x_hi": 0.08,
+        p: {"x": 0.05, "x_lo": 0.03, "x_hi": 0.08, "z": -2.9, "z_se": 0.25,
             "changes": [{"months": 3, "from": "2026-08-28", "dx": dx, "dx_sd": 0.004, "beyond_error": b}
                         for dx, b in cs]} for p, cs in moves.items()}}
 
@@ -406,20 +406,23 @@ def test_md_to_tex_exact_output():
 
 def test_update_markdown_full_text_is_stable():
     r = _res(参政党=[(0.25, True), (0.1, False)], 自由民主党=[(0.0, False)])
-    r["parties"]["自由民主党"].update(x=0.65, x_lo=0.475, x_hi=0.795)
-    r["parties"]["参政党"].update(x=0.038, x_lo=0.3, x_hi=0.06)
+    r["parties"]["自由民主党"].update(x=0.65, x_lo=0.475, x_hi=0.795, z=0.62, z_se=0.3)
+    r["parties"]["参政党"].update(x=0.038, x_lo=0.3, x_hi=0.06, z=-3.2, z_se=0.25)
     md = v.update_markdown(r, {("参政党", 1)}, "https://note.com/x")
-    assert md.splitlines()[:21] == [
+    assert md.splitlines()[:23] == [
         "# 参政の党勢が誤差を超えて動きました(党勢指数v4.1、2026年11月29日まで)", "",
         "各社の世論調査と国政選挙から推定する党勢指数v4.1で、2026年11月29日までの調査により、次の変化が誤差"
         "(±2SD)を超えました。v4.1の作りと過去の推移は、[紹介記事](https://note.com/x)にまとめています。", "",
         "- 参政: 3か月(8月28日から)で+25.0ポイント(誤差は±0.8)", "",
         "値は衆院の議席の割合に換算したものです。8党を同時に見ているので、多重比較の補正をかけています。", "",
         "## 各党の現在の値", "", "2026年11月29日までの調査による、各党の議席の割合です。括弧内は±2SDの範囲です。", "",
-        "- 自民: 65.0%(47.5〜79.5%)", "- 参政: 3.8%(30.0〜6.0%)", "", "## 推移", "",
-        "![](images/v41_all.png)", "*図1 全党の推移(衆院の議席の割合、%、対数目盛り)。破線は国政選挙。*", "",
-        "![](images/v41_bands.png)"]
-    assert md.splitlines()[21:24] == ["*図2 党ごとの推移と±2SDの帯。破線は国政選挙。*", "", "## 読み方の注意"]
+        "- 自民: 65.0%(47.5〜79.5%)", "- 参政: 3.8%(30.0〜6.0%)", "",
+        "誤差を考慮して党を群に分けると、次のとおりです。同じ群の中の順位は誤差の範囲で、区別できません。"
+        "全ての2党の組を同時に比べるので、多重比較の補正をかけています。", "",
+        "- 第1群: 自民", "- 第2群: 参政", "", "## 推移", "",
+        "![](images/v41_all.png)"]
+    assert md.splitlines()[23:26] == ["*図1 全党の推移(衆院の議席の割合、%、対数目盛り)。破線は国政選挙。*", "",
+                                      "![](images/v41_bands.png)"]
     assert md.endswith("計算結果をひな形に入れて自動で作ったものです。\n")
     assert "紹介記事(【紹介記事のURL】)" in v.update_markdown(r, {("参政党", 1)}, None)
 
@@ -456,3 +459,37 @@ def test_write_update_paths_charts_and_intro_url(tmp_path, monkeypatch):
     url.write_text("\n")
     md, _ = v.write_update(r, {("参政党", 1)})
     assert "【紹介記事のURL】" in md.read_text(encoding="utf-8")
+
+
+def _ranked(**zs):
+    """zs: 党 -> (z, z_se)"""
+    return {"parties": {p: {"z": z, "z_se": se} for p, (z, se) in zs.items()}}
+
+
+def test_rank_groups_overlap_when_a_party_is_between_two_groups():
+    # A-B・B-Cは差/SD=1.77で区別できず、A-Cは3.5で区別できる
+    r = _ranked(A=(0.0, 0.2), B=(-0.5, 0.2), C=(-1.0, 0.2), D=(-3.0, 0.2))
+    assert v.rank_groups(r) == [["A", "B"], ["B", "C"], ["D"]]
+
+
+def test_rank_groups_orders_by_z_and_merges_indistinct_parties():
+    r = _ranked(C=(-2.0, 0.5), A=(1.0, 0.5), B=(0.9, 0.5))
+    assert v.rank_groups(r) == [["A", "B"], ["C"]]
+    assert v.rank_groups(_ranked(A=(1.0, 0.0), B=(1.0, 0.0))) == [["A", "B"]]
+    assert v.rank_groups(_ranked(A=(1.0, 0.0), B=(0.0, 0.0))) == [["A", "B"]]
+
+
+def test_rank_groups_uses_holm_not_unadjusted_tests():
+    # A-Bは差/SD=2.2(p=0.028)で単独なら有意だが、3組のHolmでは最初の閾値0.05/3を超える。
+    # Cは誤差が大きく、どちらとも区別できない
+    sd = 0.1 / 2 ** 0.5
+    r = _ranked(A=(0.22, sd), B=(0.0, sd), C=(-5.0, 3.0))
+    assert v.rank_groups(r) == [["A", "B", "C"]]
+    assert v.rank_groups(r, alpha=0.1) == [["A", "C"], ["B", "C"]]
+
+
+def test_rank_group_lines_names_and_explains_overlap():
+    r = _ranked(自由民主党=(0.0, 0.2), 参政党=(-0.5, 0.2), 公明党=(-1.0, 0.2))
+    assert v.rank_group_lines(r) == ["- 第1群: 自民・参政", "- 第2群: 参政・公明", "",
+                                     "複数の群に入っている党は、どちらの群の党とも区別できないことを表します。"]
+    assert v.rank_group_lines(_ranked(新党X=(0.0, 0.2), 公明党=(-3.0, 0.2))) == ["- 第1群: 新党X", "- 第2群: 公明"]

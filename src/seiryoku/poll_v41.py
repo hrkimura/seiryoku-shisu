@@ -174,9 +174,45 @@ def now(tau: date | None = None) -> dict:
             changes.append({"months": h, "from": t0.isoformat(), "dz": dz, "dz_sd": sd, "dx": nc.x - x0,
                             "dx_sd": sd * xm * (1 - xm), "beyond_error": abs(dz) > 2 * sd})
         changes_by_party[party] = changes
-        out["parties"][party] = {"x": nc.x, "x_lo": nc.x_lo, "x_hi": nc.x_hi, "changes": changes, "series": series}
+        out["parties"][party] = {"x": nc.x, "x_lo": nc.x_lo, "x_hi": nc.x_hi, "z": nc.z, "z_se": nc.z_se,
+                                 "changes": changes, "series": series}
     glm.judge_changes(changes_by_party)
     return out
+
+
+def rank_groups(result: dict, alpha: float = 0.05) -> list[list[str]]:
+    """誤差を考慮した序列。全ての2党の組で、logitの差が誤差を超えるかをまとめてHolm法で判定し、
+    どの2党も区別できない党の集まりのうち極大のものを、上位から並べて返す。群は重なりうる(ある党が
+    上の群とも下の群とも区別できない場合)。党ごとのモデルは別々に推定していて党の間の共分散が無いので、
+    推定は独立とみなす。同じ調査の回答者を分け合う支持率は実際には負に相関し、その分だけ差の誤差を
+    小さく見積もる向きになる。"""
+    from itertools import combinations
+
+    from scipy.stats import norm
+
+    ps = sorted(result["parties"], key=lambda q: -result["parties"][q]["z"])
+    pairs = list(combinations(range(len(ps)), 2))
+    pv = []
+    for i, j in pairs:
+        a, b = result["parties"][ps[i]], result["parties"][ps[j]]
+        sd = math.hypot(a["z_se"], b["z_se"])
+        pv.append(2 * norm.sf(abs(a["z"] - b["z"]) / sd) if sd > 0 else 1.0)
+    apart = {pair for pair, sig in zip(pairs, glm.holm_significant(pv, alpha)) if sig}
+    cliques = []
+    for mask in range(1, 1 << len(ps)):
+        members = [i for i in range(len(ps)) if mask >> i & 1]
+        if not any(pair in apart for pair in combinations(members, 2)):
+            cliques.append(set(members))
+    maximal = [c for c in cliques if not any(c < d for d in cliques)]
+    return [[ps[i] for i in sorted(c)] for c in sorted(maximal, key=lambda c: (min(c), max(c)))]
+
+
+def rank_group_lines(result: dict) -> list[str]:
+    groups = rank_groups(result)
+    lines = [f"- 第{k}群: {'・'.join(SHORT.get(p, p) for p in g)}" for k, g in enumerate(groups, 1)]
+    if len({p for g in groups for p in g}) < sum(map(len, groups)):
+        lines += ["", "複数の群に入っている党は、どちらの群の党とも区別できないことを表します。"]
+    return lines
 
 
 def alerts(result: dict) -> list[str]:
@@ -372,6 +408,9 @@ def update_markdown(result: dict, moves: set[tuple[str, int]], intro_url: str | 
               "## 各党の現在の値", "", f"{day}までの調査による、各党の議席の割合です。括弧内は±2SDの範囲です。", ""]
     for p, r in sorted(result["parties"].items(), key=lambda kv: -kv[1]["x"]):
         lines.append(f"- {SHORT.get(p, p)}: {100 * r['x']:.1f}%({100 * r['x_lo']:.1f}〜{100 * r['x_hi']:.1f}%)")
+    lines += ["", "誤差を考慮して党を群に分けると、次のとおりです。同じ群の中の順位は誤差の範囲で、区別できません。"
+              "全ての2党の組を同時に比べるので、多重比較の補正をかけています。", ""]
+    lines += rank_group_lines(result)
     lines += ["", "## 推移", "",
               "![](images/v41_all.png)", "*図1 全党の推移(衆院の議席の割合、%、対数目盛り)。破線は国政選挙。*", "",
               "![](images/v41_bands.png)", "*図2 党ごとの推移と±2SDの帯。破線は国政選挙。*", "",
@@ -684,6 +723,7 @@ def main(argv: list[str] | None = None) -> None:
         path.write_text(json.dumps(r, ensure_ascii=False, indent=1))
         for party, v in r["parties"].items():
             print(f"{party} {v['x']:.3f} [{v['x_lo']:.3f}, {v['x_hi']:.3f}]")
+        print("\n".join(rank_group_lines(r)))
         print("\n".join(alerts(r)) or "誤差を超えて動いた党はない")
         print(path)
         print(chart(r, path.with_suffix(".png")))
