@@ -374,7 +374,7 @@ def test_build_pdf_and_write_update(tmp_path, monkeypatch):
     md, pdf = v.write_update(r, {("参政党", 1)}, out_dir=tmp_path / "u", elections=[date(2024, 7, 7)])
     assert md.exists() and (tmp_path / "u" / "v41_update_draft_for_note.md").exists()
     assert pdf is not None and pdf.exists()
-    for f in ("v41_all.png", "v41_bands.png"):
+    for f in ("v41_all.png", "v41_bands.png", "v41_rank.png"):
         assert (tmp_path / "u" / "images" / f).exists()
     (tmp_path / "u" / "bad.md").write_text("# 題\n本文 \\ と %\n")
     good = v.build_pdf(tmp_path / "u" / "bad.md")
@@ -417,12 +417,16 @@ def test_update_markdown_full_text_is_stable():
         "値は衆院の議席の割合に換算したものです。8党を同時に見ているので、多重比較の補正をかけています。", "",
         "## 各党の現在の値", "", "2026年11月29日までの調査による、各党の議席の割合です。括弧内は±2SDの範囲です。", "",
         "- 自民: 65.0%(47.5〜79.5%)", "- 参政: 3.8%(30.0〜6.0%)", "",
-        "誤差を考慮して党を群に分けると、次のとおりです。同じ群の中の順位は誤差の範囲で、区別できません。"
+        "図1の右の列は、誤差を考慮して党を群に分けたものです。同じ群の党どうしの順位は誤差の範囲で、"
+        "区別できません。2つの群に入っている党は、どちらの群の党とも区別できないことを表します。"
         "全ての2党の組を同時に比べるので、多重比較の補正をかけています。", "",
-        "- 第1群: 自民", "- 第2群: 参政", "", "## 推移", "",
-        "![](images/v41_all.png)"]
-    assert md.splitlines()[23:26] == ["*図1 全党の推移(衆院の議席の割合、%、対数目盛り)。破線は国政選挙。*", "",
+        "![](images/v41_rank.png)",
+        "*図1 各党の現在の値(衆院の議席の割合、%、対数目盛り)。線は±2SD。右の列は群で、縦線で結んだ党"
+        "どうしは誤差の範囲で区別できない。誤差の線が離れていても、多重比較の補正のため区別できないことがある。*", "",
+        "## 推移", "", "![](images/v41_all.png)"]
+    assert md.splitlines()[23:26] == ["*図2 全党の推移(衆院の議席の割合、%、対数目盛り)。破線は国政選挙。*", "",
                                       "![](images/v41_bands.png)"]
+    assert "*図3 党ごとの推移と±2SDの帯。破線は国政選挙。*" in md
     assert md.endswith("計算結果をひな形に入れて自動で作ったものです。\n")
     assert "紹介記事(【紹介記事のURL】)" in v.update_markdown(r, {("参政党", 1)}, None)
 
@@ -439,6 +443,7 @@ def test_write_update_paths_charts_and_intro_url(tmp_path, monkeypatch):
     monkeypatch.setattr(v, "overlay_chart", lambda r, path, el, exclude=(), log=False: calls.append(
         ("overlay", path.name, el, exclude, log)))
     monkeypatch.setattr(v, "history_chart", lambda r, rt, el, path: calls.append(("bands", path.name, el, rt)))
+    monkeypatch.setattr(v, "rank_chart", lambda r, path: calls.append(("rank", path.name)))
     monkeypatch.setattr(v, "national_dates", lambda: [date(2025, 7, 20)])
     monkeypatch.setattr(v, "build_pdf", lambda md: md.with_suffix(".pdf"))
     monkeypatch.setattr(v, "UPDATES_DIR", tmp_path / "updates")
@@ -452,7 +457,7 @@ def test_write_update_paths_charts_and_intro_url(tmp_path, monkeypatch):
     assert (md.parent / "images").is_dir() and md.with_name("v41_update_draft_for_note.md").exists()
     assert "[紹介記事](https://note.com/intro)" in md.read_text(encoding="utf-8")
     el = [date(2025, 7, 20)]
-    assert calls == [("overlay", "v41_all.png", el, (), True),
+    assert calls == [("overlay", "v41_all.png", el, (), True), ("rank", "v41_rank.png"),
                      ("bands", "v41_bands.png", el, {"hits": []})]
     # 2回目(同じ日付のフォルダがある)でも失敗しない
     v.write_update(r, {("参政党", 1)})
@@ -493,3 +498,4 @@ def test_rank_group_lines_names_and_explains_overlap():
     assert v.rank_group_lines(r) == ["- 第1群: 自民・参政", "- 第2群: 参政・公明", "",
                                      "複数の群に入っている党は、どちらの群の党とも区別できないことを表します。"]
     assert v.rank_group_lines(_ranked(新党X=(0.0, 0.2), 公明党=(-3.0, 0.2))) == ["- 第1群: 新党X", "- 第2群: 公明"]
+

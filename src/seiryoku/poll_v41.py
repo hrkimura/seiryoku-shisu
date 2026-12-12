@@ -408,12 +408,15 @@ def update_markdown(result: dict, moves: set[tuple[str, int]], intro_url: str | 
               "## 各党の現在の値", "", f"{day}までの調査による、各党の議席の割合です。括弧内は±2SDの範囲です。", ""]
     for p, r in sorted(result["parties"].items(), key=lambda kv: -kv[1]["x"]):
         lines.append(f"- {SHORT.get(p, p)}: {100 * r['x']:.1f}%({100 * r['x_lo']:.1f}〜{100 * r['x_hi']:.1f}%)")
-    lines += ["", "誤差を考慮して党を群に分けると、次のとおりです。同じ群の中の順位は誤差の範囲で、区別できません。"
-              "全ての2党の組を同時に比べるので、多重比較の補正をかけています。", ""]
-    lines += rank_group_lines(result)
-    lines += ["", "## 推移", "",
-              "![](images/v41_all.png)", "*図1 全党の推移(衆院の議席の割合、%、対数目盛り)。破線は国政選挙。*", "",
-              "![](images/v41_bands.png)", "*図2 党ごとの推移と±2SDの帯。破線は国政選挙。*", "",
+    lines += ["", "図1の右の列は、誤差を考慮して党を群に分けたものです。同じ群の党どうしの順位は誤差の範囲で、"
+              "区別できません。2つの群に入っている党は、どちらの群の党とも区別できないことを表します。"
+              "全ての2党の組を同時に比べるので、多重比較の補正をかけています。", "",
+              "![](images/v41_rank.png)",
+              "*図1 各党の現在の値(衆院の議席の割合、%、対数目盛り)。線は±2SD。右の列は群で、縦線で結んだ党"
+              "どうしは誤差の範囲で区別できない。誤差の線が離れていても、多重比較の補正のため区別できないことがある。*", "",
+              "## 推移", "",
+              "![](images/v41_all.png)", "*図2 全党の推移(衆院の議席の割合、%、対数目盛り)。破線は国政選挙。*", "",
+              "![](images/v41_bands.png)", "*図3 党ごとの推移と±2SDの帯。破線は国政選挙。*", "",
               "## 読み方の注意", "",
               "- 直近の値は、後の調査が加わると少し変わります",
               "- 選挙の議席の予測ではありません。支持率の動きを議席の割合の目盛りに換算したものです", "",
@@ -504,6 +507,7 @@ def write_update(result: dict, moves: set[tuple[str, int]], out_dir: Path | None
     (d / "images").mkdir(parents=True, exist_ok=True)
     elections = national_dates() if elections is None else elections
     overlay_chart(result, d / "images" / "v41_all.png", elections, log=True)
+    rank_chart(result, d / "images" / "v41_rank.png")
     history_chart(result, {"hits": []}, elections, d / "images" / "v41_bands.png")
     url = INTRO_URL_PATH.read_text().strip() if INTRO_URL_PATH.exists() else None
     md = d / "v41_update_draft.md"
@@ -696,6 +700,65 @@ def overlay_chart(result: dict, path: Path, national_dates: list[date], exclude:
     ax.tick_params(axis="x", which="major", length=6)
     ax.legend(loc="upper left", ncol=len(parties), fontsize=9, frameon=False, bbox_to_anchor=(0, 1.08))
     fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+    return path
+
+
+def rank_chart(result: dict, path: Path) -> Path:
+    """各党の現在の値と±2SDの誤差棒を対数の横軸に並べ、右に群(rank_groups)の所属を示す図。
+    誤差棒が重なるかどうかは、2党の差が誤差を超えるかの判定(多重比較の補正込み)とは一致しないので、
+    区別できるかは右の群の列で示す。"""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import NullLocator
+
+    plt.rcParams["font.family"] = "Noto Sans CJK JP"
+    rs = result["parties"]
+    parties = sorted(rs, key=lambda p: -rs[p]["z"])
+    groups = rank_groups(result)
+    colors = party_colors(parties)
+    row = {p: i for i, p in enumerate(parties)}
+    fig, (ax, gx) = plt.subplots(1, 2, sharey=True, figsize=(8, 0.42 * len(parties) + 1.2),
+                                 gridspec_kw={"width_ratios": (7, 0.45 * len(groups) + 0.3), "wspace": 0.04})
+    for p in parties:
+        r, y = rs[p], row[p]
+        ax.plot([100 * r["x_lo"], 100 * r["x_hi"]], [y, y], color=colors[p], linewidth=2.5, alpha=0.45,
+                solid_capstyle="butt")
+        ax.plot(100 * r["x"], y, "o", color=colors[p], markersize=8, markeredgecolor="white", markeredgewidth=1.5)
+        ax.text(100 * r["x_hi"] * 1.06, y, f"{100 * r['x']:.1f}", va="center", fontsize=9, color="#191919")
+    ax.set_xscale("log")
+    lo = min(100 * rs[p]["x_lo"] for p in parties) / 1.3
+    hi = max(100 * rs[p]["x_hi"] for p in parties) * 1.6
+    ax.set_xlim(lo, hi)
+    ticks = [v for v in (0.2, 0.5, 1, 2, 5, 10, 20, 50, 100) if lo <= v <= hi]
+    ax.set_xticks(ticks, [f"{v:g}" for v in ticks])
+    ax.xaxis.set_minor_locator(NullLocator())
+    ax.set_yticks(range(len(parties)), [SHORT.get(p, p) for p in parties])
+    ax.set_ylim(len(parties) - 0.5, -0.5)
+    ax.set_xlabel("衆院の議席の割合(%、対数目盛り)。線は±2SD", fontsize=10, color="#666666")
+    ax.grid(axis="x", color="#e5e5e5", linewidth=0.8)
+    for side in ("top", "right"):
+        ax.spines[side].set_visible(False)
+    ax.tick_params(labelsize=10, colors="#666666")
+    ax.tick_params(axis="y", length=0, labelcolor="#191919")
+    for k, g in enumerate(groups):
+        ys = sorted(row[p] for p in g)
+        gx.plot([k, k], [ys[0], ys[-1]], color="#9c9c9c", linewidth=2, solid_capstyle="round")
+        gx.plot([k] * len(ys), ys, "o", color="#191919", markersize=5)
+    gx.set_xlim(-0.6, len(groups) - 0.4)
+    gx.set_xticks(range(len(groups)), [str(k) for k in range(1, len(groups) + 1)])
+    gx.xaxis.set_ticks_position("top")
+    gx.set_title("群", fontsize=10, color="#666666", pad=18)
+    gx.tick_params(axis="x", length=0, labelsize=9, colors="#666666")
+    gx.tick_params(axis="y", length=0)
+    for side in ("top", "right", "bottom", "left"):
+        gx.spines[side].set_visible(False)
+    d = date.fromisoformat(result["tau"])
+    fig.suptitle(f"{d.year}年{d.month}月{d.day}日までの調査による値", x=0.01, ha="left", fontsize=11)
+    fig.subplots_adjust(left=0.1, right=0.98, top=1 - 0.75 / fig.get_figheight(), bottom=0.7 / fig.get_figheight())
     fig.savefig(path, dpi=150)
     plt.close(fig)
     return path
