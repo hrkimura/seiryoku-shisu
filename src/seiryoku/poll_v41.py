@@ -19,6 +19,7 @@ from . import state_space as ss
 from . import state_space_glm as glm
 from . import state_space_poll as sp
 from .by_elections import NATIONAL_BY_LEVELS
+from .charts import draw_pm_band
 
 KEEP_LEVELS = frozenset(ss.NATIONAL_LEVELS) | frozenset(NATIONAL_BY_LEVELS) | {sp.POLL}
 ROOT = Path(__file__).resolve().parents[2]
@@ -415,8 +416,8 @@ def update_markdown(result: dict, moves: set[tuple[str, int]], intro_url: str | 
               "*図1 各党の現在の値(推定された衆院の議席の割合、%、対数目盛り)。線は±2SD。右の列は群で、縦線で結んだ党"
               "どうしは誤差の範囲で区別できない。誤差の線が離れていても、多重比較の補正のため区別できないことがある。*", "",
               "## 推移", "",
-              "![](images/v41_all.png)", "*図2 全党の推移(推定された衆院の議席の割合、%、対数目盛り)。破線は国政選挙。*", "",
-              "![](images/v41_bands.png)", "*図3 党ごとの推移と±2SDの帯。破線は国政選挙。*", "",
+              "![](images/v41_all.png)", "*図2 全党の推移(推定された衆院の議席の割合、%、対数目盛り)。破線は国政選挙、下の帯は首相の在任期間。*", "",
+              "![](images/v41_bands.png)", "*図3 党ごとの推移と±2SDの帯。破線は国政選挙、下の帯は首相の在任期間。*", "",
               "## 読み方の注意", "",
               "- 直近の値は、後の調査が加わると少し変わります",
               "- 選挙の議席の予測ではありません。支持率の動きを議席の割合の目盛りに換算したものです", "",
@@ -579,13 +580,17 @@ def history_chart(result: dict, realtime_result: dict, national_dates: list[date
     parties = sorted(result["parties"], key=lambda p: -result["parties"][p]["x"])
     cols = 2
     rows = math.ceil(len(parties) / cols)
-    fig, axes = plt.subplots(rows, cols, figsize=(5.2 * cols, 2.3 * rows), squeeze=False)
+    fig, all_axes = plt.subplots(rows + 1, cols, figsize=(5.2 * cols, 2.3 * rows + 0.5), squeeze=False,
+                                 gridspec_kw={"height_ratios": [1] * rows + [0.16]})
+    axes, pm_axes = all_axes[:rows], all_axes[rows]
+    taus = [r["tau"] for p in parties for r in result["parties"][p]["series"] if r["tau"] >= since]
+    t_range = (date.fromisoformat(min(taus)), date.fromisoformat(max(taus)))
     for ax, party in zip(axes.flat, parties):
         s = [r for r in result["parties"][party]["series"] if r["tau"] >= since]
         t = [date.fromisoformat(r["tau"]) for r in s]
         x = {r["tau"]: 100 * r["x"] for r in s}
         for d in national_dates:
-            if t[0] <= d <= t[-1]:
+            if t_range[0] <= d <= t_range[1]:
                 ax.axvline(d, color="#9c9c9c", linewidth=0.8, linestyle=(0, (3, 3)))
         ax.fill_between(t, [100 * r["x_lo"] for r in s], [100 * r["x_hi"] for r in s],
                         color="#257de0", alpha=0.18, linewidth=0)
@@ -601,9 +606,13 @@ def history_chart(result: dict, realtime_result: dict, national_dates: list[date
         ax.tick_params(labelsize=8, colors="#666666")
         ax.xaxis.set_major_locator(MonthLocator(bymonth=(1,)))
         ax.xaxis.set_major_formatter(DateFormatter("%Y"))
-        ax.set_xlim(t[0], t[-1])
+        ax.set_xlim(*t_range)  # 系列の始まりが遅い党(参政党)も、下の首相の帯と横軸をそろえる
     for ax in list(axes.flat)[len(parties):]:
         ax.set_visible(False)
+    for ax in pm_axes:
+        draw_pm_band(ax, *t_range, national_dates, fontsize=9)
+        ax.set_xticks([])
+        ax.spines["bottom"].set_visible(False)
     from matplotlib.lines import Line2D
 
     handles = [Line2D([], [], color="#257de0", linewidth=2, label="党勢(帯は±2SD)"),
@@ -657,8 +666,8 @@ def overlay_chart(result: dict, path: Path, national_dates: list[date], exclude:
     plt.rcParams["font.family"] = "Noto Sans CJK JP"
     parties = [p for p in result["parties"] if p not in exclude]
     colors = party_colors(parties)
-    fig, ax = plt.subplots(figsize=(10, 5.2))
-    fig.subplots_adjust(right=0.88)
+    fig, (ax, pm_ax) = plt.subplots(2, 1, figsize=(10, 5.7), sharex=True,
+                                    gridspec_kw={"height_ratios": [1, 0.07], "hspace": 0.05})
     ends = []
     t_min = t_max = None
     for p in sorted(parties, key=lambda p: -result["parties"][p]["x"]):
@@ -687,19 +696,23 @@ def overlay_chart(result: dict, path: Path, national_dates: list[date], exclude:
         ax.text(date2num(t) + 12, yl, f"{SHORT.get(p, p)} {y:.1f}", va="center", fontsize=9, color="#191919",
                 clip_on=False)
     ax.set_xlim(t_min, t_max)
-    ax.set_ylabel("衆院の議席の割合(%、対数目盛り)" if log else "衆院の議席の割合(%)", fontsize=10, color="#666666")
+    ax.set_ylabel("推定された衆院の議席の割合(%、対数目盛り)" if log else "推定された衆院の議席の割合(%)",
+                  fontsize=10, color="#666666")
     ax.grid(axis="y", color="#e5e5e5", linewidth=0.8)
     for side in ("top", "right"):
         ax.spines[side].set_visible(False)
     ax.tick_params(labelsize=9, colors="#666666")
-    ax.xaxis.set_major_locator(MonthLocator(bymonth=(1,)))
-    ax.xaxis.set_major_formatter(DateFormatter("%Y"))
-    ax.xaxis.set_minor_locator(MonthLocator(bymonth=(3, 5, 7, 9, 11)))
-    ax.xaxis.set_minor_formatter(DateFormatter("%-m"))
-    ax.tick_params(axis="x", which="minor", labelsize=7, colors="#9c9c9c")
-    ax.tick_params(axis="x", which="major", length=6)
+    ax.tick_params(axis="x", which="both", bottom=False)
+    draw_pm_band(pm_ax, t_min, t_max, national_dates, fontsize=10)
+    pm_ax.tick_params(labelsize=9, colors="#666666")
+    pm_ax.xaxis.set_major_locator(MonthLocator(bymonth=(1,)))
+    pm_ax.xaxis.set_major_formatter(DateFormatter("%Y"))
+    pm_ax.xaxis.set_minor_locator(MonthLocator(bymonth=(3, 5, 7, 9, 11)))
+    pm_ax.xaxis.set_minor_formatter(DateFormatter("%-m"))
+    pm_ax.tick_params(axis="x", which="minor", labelsize=7, colors="#9c9c9c")
+    pm_ax.tick_params(axis="x", which="major", length=6)
     ax.legend(loc="upper left", ncol=len(parties), fontsize=9, frameon=False, bbox_to_anchor=(0, 1.08))
-    fig.tight_layout()
+    fig.subplots_adjust(left=0.07, right=0.88, top=0.9, bottom=0.08)
     fig.savefig(path, dpi=150)
     plt.close(fig)
     return path

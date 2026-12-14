@@ -49,6 +49,30 @@ PM_COLORS = ["#7f8c8d", "#16a085", "#2980b9", "#c0392b", "#8e44ad"]
 CABINET_RESHUFFLES = [(2018, 10), (2019, 9), (2022, 8), (2023, 9)]
 
 
+def draw_pm_band(ax, t_min, t_max, event_dates=(), fontsize: float = 11) -> None:
+    """日付の横軸に、首相の在任期間の帯(第0回の図1の最下段と同じ色・書き方)を描く。
+    PM_PERIODSは発足月までしか持たないので、帯の境目は発足月の1日に置く。"""
+    from datetime import date
+
+    starts = [(date(y, m, 1), name, color) for (y, m, name), color in zip(PM_PERIODS, PM_COLORS)]
+    for k, (lo, name, color) in enumerate(starts):
+        hi = starts[k + 1][0] if k + 1 < len(starts) else t_max
+        lo, hi = max(lo, t_min), min(hi, t_max)
+        if hi <= lo:
+            continue
+        ax.axvspan(lo, hi, color=color, alpha=0.55, zorder=1, linewidth=0)
+        ax.text(lo + (hi - lo) / 2, 0.5, name, ha="center", va="center", fontsize=fontsize, color="white",
+                weight="bold", zorder=3, clip_on=True)
+    for d in event_dates:
+        if t_min <= d <= t_max:
+            ax.axvline(d, color="#333333", linewidth=0.8, linestyle=(0, (3, 3)), zorder=4)
+    ax.set_xlim(t_min, t_max)
+    ax.set_ylim(0, 1)
+    ax.set_yticks([])
+    for spine in ("top", "right", "left"):
+        ax.spines[spine].set_visible(False)
+
+
 def _ym_index(year: int, month: int, min_year: int) -> int:
     return (year - min_year) * 12 + (month - 1)
 
