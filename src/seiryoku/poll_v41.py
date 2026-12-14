@@ -417,7 +417,7 @@ def update_markdown(result: dict, moves: set[tuple[str, int]], intro_url: str | 
               "どうしは誤差の範囲で区別できない。誤差の線が離れていても、多重比較の補正のため区別できないことがある。*", "",
               "## 推移", "",
               "![](images/v41_all.png)", "*図2 全党の推移(推定された衆院の議席の割合、%、対数目盛り)。破線は国政選挙、下の帯は首相の在任期間。*", "",
-              "![](images/v41_bands.png)", "*図3 党ごとの推移と±2SDの帯。破線は国政選挙、下の帯は首相の在任期間。*", "",
+              "![](images/v41_bands.png)", "*図3 党ごとの推移と±2SDの帯。破線は国政選挙。*", "",
               "## 読み方の注意", "",
               "- 直近の値は、後の調査が加わると少し変わります",
               "- 選挙の議席の予測ではありません。支持率の動きを議席の割合の目盛りに換算したものです", "",
@@ -580,17 +580,13 @@ def history_chart(result: dict, realtime_result: dict, national_dates: list[date
     parties = sorted(result["parties"], key=lambda p: -result["parties"][p]["x"])
     cols = 2
     rows = math.ceil(len(parties) / cols)
-    fig, all_axes = plt.subplots(rows + 1, cols, figsize=(5.2 * cols, 2.3 * rows + 0.5), squeeze=False,
-                                 gridspec_kw={"height_ratios": [1] * rows + [0.16]})
-    axes, pm_axes = all_axes[:rows], all_axes[rows]
-    taus = [r["tau"] for p in parties for r in result["parties"][p]["series"] if r["tau"] >= since]
-    t_range = (date.fromisoformat(min(taus)), date.fromisoformat(max(taus)))
+    fig, axes = plt.subplots(rows, cols, figsize=(5.2 * cols, 2.3 * rows), squeeze=False)
     for ax, party in zip(axes.flat, parties):
         s = [r for r in result["parties"][party]["series"] if r["tau"] >= since]
         t = [date.fromisoformat(r["tau"]) for r in s]
         x = {r["tau"]: 100 * r["x"] for r in s}
         for d in national_dates:
-            if t_range[0] <= d <= t_range[1]:
+            if t[0] <= d <= t[-1]:
                 ax.axvline(d, color="#9c9c9c", linewidth=0.8, linestyle=(0, (3, 3)))
         ax.fill_between(t, [100 * r["x_lo"] for r in s], [100 * r["x_hi"] for r in s],
                         color="#257de0", alpha=0.18, linewidth=0)
@@ -606,13 +602,9 @@ def history_chart(result: dict, realtime_result: dict, national_dates: list[date
         ax.tick_params(labelsize=8, colors="#666666")
         ax.xaxis.set_major_locator(MonthLocator(bymonth=(1,)))
         ax.xaxis.set_major_formatter(DateFormatter("%Y"))
-        ax.set_xlim(*t_range)  # 系列の始まりが遅い党(参政党)も、下の首相の帯と横軸をそろえる
+        ax.set_xlim(t[0], t[-1])
     for ax in list(axes.flat)[len(parties):]:
         ax.set_visible(False)
-    for ax in pm_axes:
-        draw_pm_band(ax, *t_range, national_dates, fontsize=9)
-        ax.set_xticks([])
-        ax.spines["bottom"].set_visible(False)
     from matplotlib.lines import Line2D
 
     handles = [Line2D([], [], color="#257de0", linewidth=2, label="党勢(帯は±2SD)"),

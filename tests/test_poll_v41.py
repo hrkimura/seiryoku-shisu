@@ -426,7 +426,7 @@ def test_update_markdown_full_text_is_stable():
         "## 推移", "", "![](images/v41_all.png)"]
     assert md.splitlines()[23:26] == ["*図2 全党の推移(推定された衆院の議席の割合、%、対数目盛り)。破線は国政選挙、下の帯は首相の在任期間。*", "",
                                       "![](images/v41_bands.png)"]
-    assert "*図3 党ごとの推移と±2SDの帯。破線は国政選挙、下の帯は首相の在任期間。*" in md
+    assert "*図3 党ごとの推移と±2SDの帯。破線は国政選挙。*" in md
     assert md.endswith("計算結果をひな形に入れて自動で作ったものです。\n")
     assert "紹介記事(【紹介記事のURL】)" in v.update_markdown(r, {("参政党", 1)}, None)
 
