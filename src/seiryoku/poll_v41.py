@@ -594,7 +594,7 @@ def history_chart(result: dict, realtime_result: dict, national_dates: list[date
     parties = sorted(result["parties"], key=lambda p: -result["parties"][p]["x"])
     cols = 2
     rows = math.ceil(len(parties) / cols)
-    fig, axes = plt.subplots(rows, cols, figsize=(5.2 * cols, 2.3 * rows), squeeze=False)
+    fig, axes = plt.subplots(rows, cols, figsize=(5.2 * cols, 2.5 * rows), squeeze=False, layout="constrained")
     for ax, party in zip(axes.flat, parties):
         s = [r for r in result["parties"][party]["series"] if r["tau"] >= since]
         t = [date.fromisoformat(r["tau"]) for r in s]
@@ -606,8 +606,9 @@ def history_chart(result: dict, realtime_result: dict, national_dates: list[date
                         color="#257de0", alpha=0.18, linewidth=0)
         ax.plot(t, [100 * r["x"] for r in s], color="#257de0", linewidth=2)
         ms = [m for m in hits.get(party, []) if m in x]
-        ax.plot([date.fromisoformat(m) for m in ms], [x[m] for m in ms], "o", color="#f47230",
-                markersize=6, markeredgecolor="white", markeredgewidth=1, clip_on=False, zorder=5)
+        if ms:  # 空の点をclip_on=Falseで描くと範囲が原点まで広がり、図の配置の調整が壊れる
+            ax.plot([date.fromisoformat(m) for m in ms], [x[m] for m in ms], "o", color="#f47230",
+                    markersize=6, markeredgecolor="white", markeredgewidth=1, clip_on=False, zorder=5)
         ax.set_title(f"{party}  {100 * result['parties'][party]['x']:.1f}%", fontsize=10, color="#191919", loc="left")
         ax.set_ylim(bottom=0)
         ax.grid(axis="y", color="#e5e5e5", linewidth=0.8)
@@ -625,8 +626,8 @@ def history_chart(result: dict, realtime_result: dict, national_dates: list[date
                Line2D([], [], marker="o", linestyle="", color="#f47230", markeredgecolor="white",
                       label="その時点で誤差を超えた変化と判定した月"),
                Line2D([], [], color="#9c9c9c", linewidth=0.8, linestyle=(0, (3, 3)), label="国政選挙")]
-    fig.legend(handles=handles, loc="upper left", ncol=3, fontsize=9, frameon=False, bbox_to_anchor=(0.01, 0.995))
-    fig.tight_layout(rect=(0, 0, 1, 0.96))
+    fig.legend(handles=handles, loc="outside upper left", ncol=3, fontsize=9, frameon=False)
+    fig.get_layout_engine().set(h_pad=0.08)
     fig.savefig(path, dpi=150)
     plt.close(fig)
     return path
