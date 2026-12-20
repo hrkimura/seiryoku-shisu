@@ -405,8 +405,8 @@ def update_markdown(result: dict, moves: set[tuple[str, int]], intro_url: str | 
                 f0 = date.fromisoformat(c["from"])
                 lines.append(f"- {SHORT.get(p, p)}: {c['months']}か月({f0.month}月{f0.day}日から)で"
                              f"{c['dx'] * 100:+.1f}ポイント(誤差は±{2 * c['dx_sd'] * 100:.1f})")
-    lines += ["", "値は衆院の議席の割合に換算したものです。8党を同時に見ているので、多重比較の補正をかけています。", "",
-              "## 各党の現在の値", "", f"{day}までの調査による、各党の議席の割合です。括弧内は±2SDの範囲です。", ""]
+    lines += ["", "値は、推定された衆院の議席の割合です。8党を同時に見ているので、多重比較の補正をかけています。", "",
+              "## 各党の現在の値", "", f"{day}までの調査による、各党の推定された衆院の議席の割合です。括弧内は±2SDの範囲です。", ""]
     for p, r in sorted(result["parties"].items(), key=lambda kv: -kv[1]["x"]):
         lines.append(f"- {SHORT.get(p, p)}: {100 * r['x']:.1f}%({100 * r['x_lo']:.1f}〜{100 * r['x_hi']:.1f}%)")
     lines += ["", "図1の右の列は、誤差を考慮して党を群に分けたものです。同じ群の党どうしの順位は誤差の範囲で、"
@@ -463,7 +463,9 @@ def md_to_tex(md: str) -> str:
         if in_list:
             out.append(r"\end{itemize}")
             in_list = False
-        if line.startswith("## "):
+        if line.startswith("### "):
+            out.append(r"\subsection*{%s}" % _tex_inline(line[4:]))
+        elif line.startswith("## "):
             out.append(r"\section*{%s}" % _tex_inline(line[3:]))
         elif line.startswith("!["):
             img = re.search(r"\(([^)]+)\)", line).group(1)
