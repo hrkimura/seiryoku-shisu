@@ -361,6 +361,24 @@ def test_md_to_tex_converts_headings_lists_figures_and_links():
     assert tex.rstrip().endswith("\\item 最後の項目\n\\end{itemize}\n\\end{document}")
 
 
+def test_chart_hits_adds_current_moves_to_latest_realtime(tmp_path):
+    r = _res(参政党=[(0.02, True), (0.01, False)], 公明党=[(-0.01, False)], 自由民主党=[(0.03, True)])
+    r["parties"]["自由民主党"]["changes"][0]["from"] = "2026-06-30"
+    assert v.chart_hits(r, [date(2026, 7, 20)], tmp_path) == {"hits": [
+        {"party": "参政党", "tau": "2026-11-29", "election": False},
+        {"party": "自由民主党", "tau": "2026-11-29", "election": True}]}
+    old = {"party": "a", "tau": "2025-01-31", "election": False}
+    new = {"party": "b", "tau": "2025-06-30", "election": False}
+    (tmp_path / "realtime_2025-12-05.json").write_text(json.dumps({"hits": [old]}))
+    (tmp_path / "realtime_2026-01-05.json").write_text(json.dumps({"hits": [old]}))
+    (tmp_path / "realtime_2026-12-05.json").write_text(json.dumps({"hits": [new]}))
+    (tmp_path / "now_2026-12-14.json").write_text(json.dumps({"hits": [old]}))
+    hits = v.chart_hits(r, [], tmp_path)["hits"]
+    assert hits[0] == new and len(hits) == 3
+    assert v.detection_months(v.chart_hits(r, [date(2026, 7, 20)], tmp_path)) == {
+        "b": ["2025-06-30"], "参政党": ["2026-11-29"]}
+
+
 def test_build_pdf_and_write_update(tmp_path, monkeypatch):
     import shutil
 
@@ -371,6 +389,7 @@ def test_build_pdf_and_write_update(tmp_path, monkeypatch):
     for p in r["parties"].values():
         p["series"] = s
     monkeypatch.setattr(v, "INTRO_URL_PATH", tmp_path / "none.txt")
+    monkeypatch.setattr(v, "OUT_DIR", tmp_path / "rt")
     md, pdf = v.write_update(r, {("参政党", 1)}, out_dir=tmp_path / "u", elections=[date(2024, 7, 7)])
     assert md.exists() and (tmp_path / "u" / "v41_update_draft_for_note.md").exists()
     assert pdf is not None and pdf.exists()
@@ -457,6 +476,7 @@ def test_write_update_paths_charts_and_intro_url(tmp_path, monkeypatch):
     url = tmp_path / "url.txt"
     url.write_text("https://note.com/intro\n")
     monkeypatch.setattr(v, "INTRO_URL_PATH", url)
+    monkeypatch.setattr(v, "OUT_DIR", tmp_path / "rt")
     r = _res(参政党=[(0.02, True)])
     md, pdf = v.write_update(r, {("参政党", 1)})
     assert md == tmp_path / "updates" / "2026-11-29" / "v41_update_draft.md"
@@ -465,7 +485,8 @@ def test_write_update_paths_charts_and_intro_url(tmp_path, monkeypatch):
     assert "[紹介記事](https://note.com/intro)" in md.read_text(encoding="utf-8")
     el = [date(2025, 7, 20)]
     assert calls == [("overlay", "v41_all.png", el, (), True), ("rank", "v41_rank.png"),
-                     ("bands", "v41_bands.png", el, {"hits": []})]
+                     ("bands", "v41_bands.png", el,
+                      {"hits": [{"party": "参政党", "tau": "2026-11-29", "election": False}]})]
     # 2回目(同じ日付のフォルダがある)でも失敗しない
     v.write_update(r, {("参政党", 1)})
     url.write_text("\n")

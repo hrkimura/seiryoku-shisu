@@ -501,6 +501,18 @@ def national_dates() -> list[date]:
                    for i, lv in enumerate(o.level) if lv in ss.NATIONAL_LEVELS})
 
 
+def chart_hits(result: dict, national_dates: list[date], realtime_dir: Path | None = None) -> dict:
+    """更新記事の図の点。最新のrealtime_*.jsonの月ごとの判定に、今回の計算で誤差を超えている変化を
+    result["tau"]の判定として足す。realtime_*.jsonが無ければ今回の分だけ。"""
+    files = sorted((realtime_dir or OUT_DIR).glob("realtime_*.json"))
+    hits = list(json.loads(files[-1].read_text(encoding="utf-8"))["hits"]) if files else []
+    t1 = date.fromisoformat(result["tau"])
+    hits += [{"party": party, "tau": result["tau"],
+              "election": window_has_national(date.fromisoformat(c["from"]), t1, set(national_dates))}
+             for party, r in result["parties"].items() for c in r["changes"] if c["beyond_error"]]
+    return {"hits": hits}
+
+
 def write_update(result: dict, moves: set[tuple[str, int]], out_dir: Path | None = None,
                  elections: list[date] | None = None) -> tuple[Path, Path | None]:
     """notes/v41_updates/<tau>/ に記事の下書き・note用ファイル・図・確認用PDFを作る。"""
@@ -511,7 +523,7 @@ def write_update(result: dict, moves: set[tuple[str, int]], out_dir: Path | None
     elections = national_dates() if elections is None else elections
     overlay_chart(result, d / "images" / "v41_all.png", elections, log=True)
     rank_chart(result, d / "images" / "v41_rank.png")
-    history_chart(result, {"hits": []}, elections, d / "images" / "v41_bands.png")
+    history_chart(result, chart_hits(result, elections), elections, d / "images" / "v41_bands.png")
     url = INTRO_URL_PATH.read_text().strip() if INTRO_URL_PATH.exists() else None
     md = d / "v41_update_draft.md"
     md.write_text(update_markdown(result, moves, url or None), encoding="utf-8")
@@ -595,7 +607,7 @@ def history_chart(result: dict, realtime_result: dict, national_dates: list[date
         ax.plot(t, [100 * r["x"] for r in s], color="#257de0", linewidth=2)
         ms = [m for m in hits.get(party, []) if m in x]
         ax.plot([date.fromisoformat(m) for m in ms], [x[m] for m in ms], "o", color="#f47230",
-                markersize=6, markeredgecolor="white", markeredgewidth=1)
+                markersize=6, markeredgecolor="white", markeredgewidth=1, clip_on=False, zorder=5)
         ax.set_title(f"{party}  {100 * result['parties'][party]['x']:.1f}%", fontsize=10, color="#191919", loc="left")
         ax.set_ylim(bottom=0)
         ax.grid(axis="y", color="#e5e5e5", linewidth=0.8)
