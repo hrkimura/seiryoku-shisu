@@ -527,3 +527,48 @@ def test_rank_group_lines_names_and_explains_overlap():
                                      "複数の群に入っている党は、どちらの群の党とも区別できないことを表します。"]
     assert v.rank_group_lines(_ranked(新党X=(0.0, 0.2), 公明党=(-3.0, 0.2))) == ["- 第1群: 新党X", "- 第2群: 公明"]
 
+
+
+def _http_error(status):
+    import requests
+
+    resp = requests.Response()
+    resp.status_code = status
+    return requests.exceptions.HTTPError(f"{status}", response=resp)
+
+
+def test_tolerate_rate_limit_within_grace_only():
+    from seiryoku.poll_v41 import RATE_LIMIT_GRACE_SECONDS, tolerate_rate_limit
+
+    g = RATE_LIMIT_GRACE_SECONDS
+    assert tolerate_rate_limit(_http_error(429), 0.0, g - 1)
+    assert tolerate_rate_limit(_http_error(503), 0.0, g - 1)
+    assert not tolerate_rate_limit(_http_error(429), 0.0, g)
+    assert not tolerate_rate_limit(_http_error(429), None, 1.0)
+    assert not tolerate_rate_limit(_http_error(404), 0.0, 1.0)
+    assert not tolerate_rate_limit(RuntimeError("x"), 0.0, 1.0)
+
+
+def test_watch_skips_rate_limit_only_within_grace(monkeypatch, tmp_path):
+    import os
+    import time
+
+    import pytest
+
+    from seiryoku import poll_v41
+    from seiryoku.fetch import wikipedia_polls as wp
+
+    hist = tmp_path / "poll_history.json"
+    hist.write_text("[]", encoding="utf-8")
+    monkeypatch.setattr(wp, "HISTORY_PATH", hist)
+
+    def boom(*a, **kw):
+        raise _http_error(429)
+
+    monkeypatch.setattr(wp, "update_history", boom)
+    assert poll_v41.watch() == []
+
+    old = time.time() - poll_v41.RATE_LIMIT_GRACE_SECONDS - 60
+    os.utime(hist, (old, old))
+    with pytest.raises(Exception):
+        poll_v41.watch()

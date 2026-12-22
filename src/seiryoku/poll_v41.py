@@ -531,6 +531,21 @@ def write_update(result: dict, moves: set[tuple[str, int]], out_dir: Path | None
     return md, build_pdf(md)
 
 
+# 主な各社は月1回ずつ調査し、調査日は週末に集まって平均6.5日おきに来る(2026-12に数えた)。
+# 7日取れなければ少なくとも1回分の週末の調査を取りこぼしているので、そこで初めて知らせる。
+RATE_LIMIT_GRACE_SECONDS = 7 * 24 * 3600
+
+
+def tolerate_rate_limit(err: Exception, last_success: float | None, now_ts: float) -> bool:
+    """再試行しても429・503が続いたとき、前回の取得成功から猶予内なら翌日に回してよいか。"""
+    import requests
+
+    status = getattr(getattr(err, "response", None), "status_code", None)
+    if not isinstance(err, requests.exceptions.HTTPError) or status not in (429, 503):
+        return False
+    return last_success is not None and now_ts - last_success < RATE_LIMIT_GRACE_SECONDS
+
+
 def watch(workers: int | None = None) -> list[str]:
     """英語版Wikipediaの支持率の表を取り直し、新しい調査があればv4.1を計算し直す。前回は誤差の範囲
     だった党が誤差を超えて動いたら、記事の下書きを作ってデスクトップに知らせる。戻り値は知らせた行。"""
@@ -542,7 +557,16 @@ def watch(workers: int | None = None) -> list[str]:
         return {(p.firm, p.end) for p in from_json(json.loads(HISTORY_PATH.read_text(encoding="utf-8")))}
 
     before = keys()
-    info = update_history()
+    try:
+        info = update_history()
+    except Exception as e:
+        import time
+
+        last = HISTORY_PATH.stat().st_mtime if HISTORY_PATH.exists() else None
+        if not tolerate_rate_limit(e, last, time.time()):
+            raise
+        print(f"英語版Wikipediaが取得を制限しているので翌日に回す: {e}")
+        return []
     new = keys() - before
     if not new:
         print("新しい調査はない", info["last"])
