@@ -144,3 +144,41 @@ def test_fetch_without_wait_raises_instead_of_waiting_out_a_block(monkeypatch, t
 
     assert calls == []
     assert clock.slept == []
+
+
+def test_fetch_waits_retry_after_on_429_then_succeeds(monkeypatch, tmp_path):
+    clock = _setup(monkeypatch, tmp_path)
+    responses = [
+        _FakeResponse(b"", headers={"Retry-After": "30"}, status=429),
+        _FakeResponse(b"", status=503),
+        _FakeResponse(b"done"),
+    ]
+    monkeypatch.setattr(requests, "get", lambda *a, **kw: responses.pop(0))
+
+    assert util.fetch("https://en.wikipedia.org/h") == b"done"
+    assert 30.0 in clock.slept
+    assert util._RATE_LIMIT_DEFAULT_WAIT * 2 in clock.slept
+    assert responses == []
+
+
+def test_rate_limit_wait_is_capped(monkeypatch, tmp_path):
+    _setup(monkeypatch, tmp_path)
+    assert util._rate_limit_wait(_FakeResponse(headers={"Retry-After": "99999"}), 0) == util._RATE_LIMIT_MAX_WAIT
+    assert util._rate_limit_wait(_FakeResponse(), 10) == util._RATE_LIMIT_MAX_WAIT
+    assert util._rate_limit_wait(_FakeResponse(), 0) == util._RATE_LIMIT_DEFAULT_WAIT
+
+
+def test_fetch_gives_up_on_persistent_429(monkeypatch, tmp_path):
+    clock = _setup(monkeypatch, tmp_path)
+    calls = []
+
+    class _Fail(_FakeResponse):
+        def raise_for_status(self):
+            raise requests.exceptions.HTTPError("429")
+
+    monkeypatch.setattr(requests, "get", lambda *a, **kw: calls.append(1) or _Fail(status=429))
+
+    with pytest.raises(requests.exceptions.HTTPError):
+        util.fetch("https://en.wikipedia.org/i")
+    assert len(calls) == util._RATE_LIMIT_RETRIES + 1
+    assert not (tmp_path / "x").exists()
