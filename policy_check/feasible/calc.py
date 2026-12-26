@@ -65,15 +65,17 @@ def main() -> None:
     rows = [
         ("最低賃金", "公明", "2029年度に1,500円", growth(wage[2026], 1500, 3), wage_avg, WAGE_BEST),
         ("食料自給率", "参政", "10年で2倍", yearly(food[2025], 2 * food[2025], 10), food_avg, food_best),
+        ("食料自給率", "参政", "2050年に100%", yearly(food[2025], 100, 25), food_avg, food_best),
         ("再エネの割合", "れいわ", "2030年に70%", yearly(re_[2024], 70, 6), re_avg, best_step(re_)),
         ("再エネの割合", "共産", "2035年度に80%", yearly(re_[2024], 80, 11), re_avg, best_step(re_)),
+        ("再エネの割合", "共産", "2040年度に100%", yearly(re_[2024], 100, 16), re_avg, best_step(re_)),
         ("再エネの割合", "立憲・れいわ", "2050年に100%", yearly(re_[2024], 100, 26), re_avg, best_step(re_)),
         ("再エネの割合", "国民", "2030年代に40%", yearly(re_[2024], 40, 15), re_avg, best_step(re_)),
         ("再エネの割合", "国の目標", "2030年度に36%", yearly(re_[2024], 36, 6), re_avg, best_step(re_)),
         ("温室効果ガス", "れいわ", "2030年に70%減", yearly(cut[2024], 70, 6), cut_avg, best_step(cut)),
         ("温室効果ガス", "共産", "2035年度に75%減", yearly(cut[2024], 75, 11), cut_avg, best_step(cut)),
         ("温室効果ガス", "維新・国の目標", "2030年度に46%減", yearly(cut[2024], 46, 6), cut_avg, best_step(cut)),
-        ("温室効果ガス", "立憲など・国の目標", "2050年に実質ゼロ", yearly(cut[2024], 100, 26), cut_avg, best_step(cut)),
+        ("温室効果ガス", "自民・立憲など", "2050年に実質ゼロ", yearly(cut[2024], 100, 26), cut_avg, best_step(cut)),
     ]
     speed = [dict(zip(("topic", "party", "goal", "need", "average", "best"), r)) | {"ratio": r[3] / r[5], "verdict": verdict(*r[3:])}
              for r in rows]

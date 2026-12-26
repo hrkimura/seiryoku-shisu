@@ -12,7 +12,7 @@ fontManager.addfont("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc")
 plt.rcParams.update({"font.family": "Noto Sans CJK JP", "font.size": 12, "text.color": "#191919"})
 BLUE, ORANGE, GRAY = "#257de0", "#f47230", "#666666"
 rows = sorted(json.loads((HERE / "result.json").read_text("utf-8"))["speed"], key=lambda r: -r["ratio"])
-fig, ax = plt.subplots(figsize=(8.4, 5.2))
+fig, ax = plt.subplots(figsize=(8.4, 6.0))
 for i, r in enumerate(rows):
     ax.barh(i, r["ratio"], height=0.62, color=ORANGE if r["ratio"] > 1 else BLUE)
     ax.text(r["ratio"] + 0.05 if r["ratio"] > 1 else 1.05, i, f"{r['ratio']:.1f}倍", va="center")

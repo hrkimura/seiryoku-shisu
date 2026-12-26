@@ -1,3 +1,5 @@
+import re
+import json
 import sys
 from pathlib import Path
 
@@ -49,3 +51,20 @@ def test_add():
     assert t == {"A": {"れ": ["c1", "d"], "国": ["d"]}}
     with pytest.raises(ValueError, match="d に「40%」がない"):
         s.add(t, [row | {"quote": "40%"}], {"d": "比率がMM%以上"})
+
+
+def test_every_dated_goal_is_in_the_figure():
+    """速さで測る題目の約束に書かれた年が、すべて図の行にある。"""
+    here = Path(s.__file__).resolve().parent
+    sys.path[:0] = [str(here.parent), str(here.parent / "compare")]
+    from prepare import source
+    rows = json.loads((here / "result.json").read_text("utf-8"))["speed"]
+    names = {"食料自給率": "食料自給率", "再生可能エネルギーの割合": "再エネの割合", "温室効果ガスの削減率": "温室効果ガス"}
+    topics, texts, seen = s.parse((here / "topics.txt").read_text("utf-8")), source(), 0
+    for topic, name in names.items():
+        shown = {r["goal"][2:4] for r in rows if r["topic"] == name}
+        for c in (c for ids in topics[topic].values() for c in ids):
+            years = set(re.findall(r"([3-5][05])年", re.sub(r"\s", "", texts[c]["sentence"])))
+            seen += len(years)
+            assert years <= shown | ({"50"} if name != "食料自給率" else set()), (name, c, years - shown)
+    assert seen > 10
