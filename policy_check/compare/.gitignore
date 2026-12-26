@@ -1,0 +1,10 @@
+# 公約の原文と、原文を長く写した作業用のファイル(他者の著作物)
+items.csv
+double_items.csv
+goals_context.csv
+goals_read.txt
+goals_short.txt
+funding.csv
+ocr_todo.csv
+ocr_fixed.csv
+__pycache__/

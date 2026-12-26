@@ -1,0 +1,218 @@
+# key|主張|値|kind|統計値|出典|時点|判定できない理由|注記
+c0004|2024年の食費 月85,000円|85000||84969|https://www.stat.go.jp/data/kakei/sokuhou/tsuki/pdf/fies_gaikyo2024.pdf|2024年|| 二人以上の世帯の消費支出300,243円×エンゲル係数28.3%(贈答等を除く食料費)
+c0005|倒産が1万件超え|10000|over||||出典に届かず|中小企業白書を取得できず。倒産件数は民間調査
+c0005|12年ぶり|12|||||出典に届かず|民間調査の報道では11年ぶり
+c0017|労働者の7割が中小企業|70||69.7|https://www.chusho.meti.go.jp/koukai/chousa/chu_kigyocnt/2023/231213kigyou3.pdf|2021年6月||
+c0030|中学校 週56.0時間|56.0||56.0|https://www.nier.go.jp/kokusai/talis/pdf/talis2018_points.pdf|2018年||
+c0030|OECD平均 週38.3時間|38.3||38.3|https://www.nier.go.jp/kokusai/talis/pdf/talis2018_points.pdf|2018年||38.3は「参加国平均」で、OECD加盟国だけの平均とは呼び方が違う
+c0046|土砂投入量17.5%|17.5|||||出典に届かず|
+c0046|総工費9300億円|9300|||||出典に届かず|
+c0046|予算は総工費の約8割|80|||||出典に届かず|
+c0082|従業者の7割|70||69.7|https://www.chusho.meti.go.jp/koukai/chousa/chu_kigyocnt/2023/231213kigyou3.pdf|2021年6月||
+c0082|地方では8〜9割|85|||||出典に届かず|
+c0090|日本企業の99.7%が中小企業|99.7||99.7|https://www.chusho.meti.go.jp/koukai/chousa/chu_kigyocnt/2023/231213chukigyocnt.html|2021年6月||
+c0100|法人税率 最大40%|40||43.3|https://www.mof.go.jp/tax_policy/summary/corporation/082.pdf|1984年度の最高値||
+c0100|23%まで引き下げ|23||23.2|https://www.mof.go.jp/tax_policy/summary/corporation/082.pdf|現行||
+c0102|体験がない子 年収600万円以上 約10%|10||11.3|https://cfc.or.jp/wp-content/uploads/2023/07/cfc_taiken_report2307.pdf|2022年調査||名指しされた民間調査。先頭の1だけの数字なので範囲は9.5〜10.5
+c0102|300〜599万円 約20%|20||20.2|https://cfc.or.jp/wp-content/uploads/2023/07/cfc_taiken_report2307.pdf|2022年調査||
+c0102|300万円未満は3倍|3||2.646|https://cfc.or.jp/wp-content/uploads/2023/07/cfc_taiken_report2307.pdf|2022年調査||29.9÷11.3。文中の「(300%)」は誤記とみられる
+c0106|世界全体の約6割|60|||||出典に届かず|見込みの値はあるが、出典の本文で確かめられなかった
+c0106|200万人以上の日系人|200|over|200|https://www.mofa.go.jp/mofaj/gaiko/bluebook/2023/html/chapter4_02_03.html|2023年版||2023年版までの外交青書の表記と同じ。2024年版からは約310万人
+c0116|燃料輸入 年20兆円超|20|over|25.500949|https://www.customs.go.jp/toukei/shinbun/trade-st/2024/2024_115.pdf|2024年||鉱物性燃料の輸入額
+c0124|30年ぶりの大幅な報酬引上げ|30|||||出典に届かず|改定率の長期の公式の表を確かめられず
+c0153|アンケートに10万件超の声|100000|||||統計なし|党の独自の集計
+c0175|全産業平均 月38.6万円|38.6||38.6|https://www.mhlw.go.jp/content/12300000/001685519.pdf|2024年||
+c0185|146か国中118位|118||118|https://www.gender.go.jp/public/kyodosankaku/2025/202508/202508_02.html|2024年||2025年も同じ118位との記述で確認
+c0197|EEZ 世界6位|6||6|https://www.biodic.go.jp/cbd/2006/pdf/0926_2_1.pdf|2006年資料||
+c0225|基礎年金 月約7万円|7||6.9308|https://www.mhlw.go.jp/content/12502000/001383981.pdf|2025年度||満額
+c0225|平均年金額 約15万円|15||14.736|https://www.mhlw.go.jp/content/001359541.pdf|2023年度||
+c0261|AIのIQ 96|96|||||統計なし|公的な測定がない
+c0261|AIのIQ 136|136|||||統計なし|公的な測定がない
+c0262|自動車業界で550万人を雇用|550|||||統計なし|見つかった値は業界団体の集計だけ
+c0264|選択議定書を116カ国が批准|116||116|https://treaties.un.org/Pages/ViewDetails.aspx?src=TREATY&mtdsg_no=IV-8-b&chapter=4&clang=_en|2025年||国連条約集の締約国数
+c0294|体験格差の影響は3割|3|||||何を指すか不明|
+c0342|献金の上限750万円|750||750|https://www.soumu.go.jp/senkyo/seiji_s/data_seiji/pdf/siking.pdf|現行||資本金10億円未満の会社。区分は自治体の資料でも確認
+c0342|1000万円の献金を受けた|1000|||||出典に届かず|報道のみ
+c0355|70歳以上の医療費 年25兆円|25||24.2473|https://www.mhlw.go.jp/toukei/saikin/hw/k-iryohi/22/dl/data.pdf|2022年度||
+c0355|全体の半分以上|50|over|51.9|https://www.mhlw.go.jp/toukei/saikin/hw/k-iryohi/22/dl/data.pdf|2022年度||
+c0355|85歳以上は一人100万円超|100|over|106.7|https://www.mhlw.go.jp/toukei/saikin/hw/k-iryohi/22/dl/toukei.pdf|2022年度||85〜89歳。90歳以上は118.7万円
+c0391|不登校 30万人に迫る|30|under|29.9048|https://www.mext.go.jp/content/20251106-mxt_jidou01-000045738_3.pdf|2022年度||
+c0403|金融所得に一律20%|20||20|https://www.nta.go.jp/taxes/shiraberu/taxanswer/shotoku/1463.htm|現行||所得税15%+住民税5%。復興特別所得税は別
+c0422|がん死亡割合23.9%|23.9||23.9|https://www.mhlw.go.jp/toukei/saikin/hw/jinkou/kakutei24/dl/15_gaikyouR06.pdf|2024年||
+c0430|レアアース規制の損失 約2.6兆円|2.6|||||統計なし|出所を示さない民間の試算
+c0430|GDP押し下げ 約0.43%|0.43|||||統計なし|出所を示さない民間の試算
+c0438|世界全体の約6割|60|||||出典に届かず|見込みの値はあるが、出典の本文で確かめられなかった
+c0438|200万人以上の日系人|200|over|200|https://www.mofa.go.jp/mofaj/gaiko/bluebook/2023/html/chapter4_02_03.html|2023年版||c0106と同じ
+c0445|課税最低限 103万円|103||103|https://www.nta.go.jp/users/gensen/2025kiso/index.htm|2025年改正前||基礎控除48万円+給与所得控除55万円
+c0445|160万円に引き上げ|160||160|https://www.nta.go.jp/users/gensen/2025kiso/index.htm|2025年分||基礎控除95万円+給与所得控除65万円
+c0450|普通教室の空調 99%|99||99.1|https://www.mext.go.jp/content/20240930-mxt_sisetujo01-000038181_01.pdf|2024年9月||
+c0460|備蓄米 5キロ2千円程度|2000||2000|https://www.maff.go.jp/j/council/seisaku/syokuryo/attach/pdf/250526-2.pdf|2025年5月||農水省が示した店頭価格の水準(税抜)
+c0471|体育館の空調 19%|19||18.9|https://www.mext.go.jp/content/20250623-met_sisetujo-000013462_001.pdf|2025年5月||
+c0481|1997年度の防衛費 4.95兆円|4.95||4.95|https://www.mod.go.jp/j/press/wp/wp2024/pdf/R06020302.pdf|1997年度||
+c0507|広告禁止は投票日前14日間|14||14|https://laws.e-gov.go.jp/law/419AC1000000051|現行||国民投票法105条
+c0510|1975年の負担率 25.7%|25.7||25.7|https://www.mof.go.jp/tax_policy/summary/condition/019.pdf|1975年度||
+c0510|2025年 46.2%|46.2||46.2|https://www.mof.go.jp/policy/budget/topics/futanritsu/20250305.html|2025年度見通し||
+c0510|50年で約2倍|2||1.798|https://www.mof.go.jp/tax_policy/summary/condition/019.pdf|1975→2025年度||46.2÷25.7
+c0517|3割の年金目減り|30||29.56|https://www.mhlw.go.jp/content/001270476.pdf|2024年財政検証||過去30年投影ケースの基礎年金の所得代替率36.2→25.5
+c0517|28年ぶりの予算修正|28|||||出典に届かず|
+c0545|基礎年金の平均 57,700円|57700||57700|https://www.mhlw.go.jp/content/001359541.pdf|2023年度||
+c0545|60歳以上の約3割が生活保護|30||2.759|https://www.mhlw.go.jp/toukei/youran/datar07k/3-1.xlsx|2023年7月||60歳以上の保護率は人口千人あたり27.59人
+c0573|美容医療市場 約5,000億円超|5000|||||統計なし|厚労省の検討会報告書に市場規模の記載なし
+c0584|最大3割カット|30||29.56|https://www.mhlw.go.jp/content/001270476.pdf|2024年財政検証||c0517と同じ
+c0615|就職氷河期世代 約1,700万人|1700|||||出典に届かず|見込みの値はあるが、出典の本文で確かめられなかった
+c0643|2035年までに60%削減が必要|60||60|https://www.data.jma.go.jp/cpdinfo/ipcc/ar6/IPCC_AR6_SYR_SPM_JP.pdf|2023年||IPCC第6次統合報告書
+c0650|不登校が10年間で3倍|3||2.880|https://www.mext.go.jp/content/20251106-mxt_jidou01-000045738_3.pdf|2014→2024年度||353,970÷122,897
+c0660|69.2%が夫婦同姓維持を支持|69.2||69.2|https://www.moj.go.jp/MINJI/minji36.html|2021年||27.0%と、旧姓の通称使用の法制度を設ける42.2%の合計
+c0667|供給が需要より44万トン少ない|44||44|https://www.maff.go.jp/j/seisan/keikaku/soukatu/attach/pdf/mr-1108.pdf|2023/24年||705−661万トン
+c0700|農業の平均所得 494万円|494||494.2|https://www.maff.go.jp/j/tokei/kouhyou/noukei/einou/pdf/einou_24.pdf|2024年||主業経営体等の区分に注意
+c0700|労働時間は一般の1.5倍|1.5|||||出典に届かず|
+c0730|28年ぶりの審議|28|||||出典に届かず|
+c0782|10アール1万5000円|15000|||||出典に届かず|農水省のページを取得できず
+c0793|所得100億円超が43人|43||43|https://www.nta.go.jp/publication/statistics/kokuzeicho/shinkokuhyohon2023/pdf/R05.pdf|2023年分||
+c0793|平均所得359億円|359||358.8|https://www.nta.go.jp/publication/statistics/kokuzeicho/shinkokuhyohon2023/pdf/R05.pdf|2023年分||
+c0793|所得税は16.2%|16.2||16.2|https://www.nta.go.jp/publication/statistics/kokuzeicho/shinkokuhyohon2023/pdf/R05.pdf|2023年分||
+c0795|理想の子どもの数は2人|2||2.25|https://www.ipss.go.jp/ps-doukou/j/doukou16/JNFS16gaiyo.pdf|2021年||平均理想子ども数
+c0824|飼料自給率26%|26|||||出典に届かず|見込みの値はあるが、出典の本文で確かめられなかった
+c0829|ヨウ素129の半減期1570万年|1570|||||出典に届かず|
+c0830|非正規雇用は4割|40||36.9|https://www.stat.go.jp/data/roudou/sokuhou/nen/ft/pdf/index1.pdf|2024〜2025年平均||
+c0839|消費税率10%|10||10|https://www.mof.go.jp/tax_policy/summary/condition/a02.htm|現行||順位の部分は量の主張として数えず
+c0839|軽減税率8%|8||8|https://www.mof.go.jp/tax_policy/summary/condition/a02.htm|現行||
+c0843|出生数68万人|68||68.6061|https://www.mhlw.go.jp/toukei/saikin/hw/jinkou/geppo/nengai24/dl/gaikyouR6houdou.pdf|2024年||切り捨ての表記
+c0843|国民負担率46.2%|46.2||46.2|https://www.mof.go.jp/policy/budget/topics/futanritsu/20250305.html|2025年度見通し||
+c0843|実質賃金マイナス1.8%|1.8||1.8|https://www.mhlw.go.jp/toukei/itiran/roudou/monthly/r07/2504p/dl/pdf2504p.pdf|2025年4月速報||
+c0857|小児慢性特定疾病 788疾病|788||788|https://www.mhlw.go.jp/content/10901000/001237385.pdf|2023年||
+c0857|指定難病 341疾病|341||341|https://www.mhlw.go.jp/content/10901000/001237385.pdf|2024年4月||2025年4月からは348
+c0935|医療費が毎年1兆円ずつ膨張|1||1.3948|https://www.mhlw.go.jp/toukei/saikin/hw/k-iryohi/23/dl/R05kekka.pdf|2023年度||前年度差。10年平均は約0.8兆円
+c0938|国民医療費 約48兆円|48||48.0915|https://www.mhlw.go.jp/toukei/saikin/hw/k-iryohi/23/dl/R05kekka.pdf|2023年度||
+c0938|介護給付費 約12兆円|12||10.8263|https://www.mhlw.go.jp/topics/kaigo/osirase/jigyo/23/dl/r05_point.pdf|2023年度||利用者負担を含む費用額なら11.72兆円
+c0946|経常利益 約3倍|3|||||出典に届かず|長期の時系列表を確かめられず
+c0946|従業員給与 約0.9倍|0.9|||||出典に届かず|
+c0946|配当金 5.5倍以上|5.5|||||出典に届かず|
+c1001|研究の割合 H14 46.5%|46.5|||||出典に届かず|見込みの値はあるが、出典の本文で確かめられなかった
+c1001|H30 32.9%|32.9||32.9|https://www8.cao.go.jp/cstp/gaiyo/yusikisha/20190808-1/siryo3.pdf|2018年度||
+c1001|教育の割合 H14 23.7%|23.7|||||出典に届かず|
+c1016|生活保護の捕捉率 2割|20|||||出典に届かず|厚労省は「捕捉率」を公表しておらず、近い推計の原典を確かめられず
+c1027|令和6年度の国民負担率46%|46||45.8|https://www.mof.go.jp/policy/budget/topics/futanritsu/20250305.html|2024年度実績見込み||
+c1036|衆院議員の任期4年|4||4|https://laws.e-gov.go.jp/law/321CONSTITUTION|現行||憲法45条
+c1036|参院議員の任期6年|6||6|https://laws.e-gov.go.jp/law/321CONSTITUTION|現行||憲法46条
+c1038|米が前年比約2倍|2||2.017|https://www.nli-research.co.jp/files/topics/82386_ext_18_0.pdf?site=nli|2025年5月||総務省の消費者物価指数(米類+101.7%)を引用した資料で確認
+c1084|後期高齢者の自己負担2倍|2|||||何を指すか不明|
+c1089|理想の子どもの数は2人|2||2.25|https://www.ipss.go.jp/ps-doukou/j/doukou16/JNFS16gaiyo.pdf|2021年||
+c1108|児童 約600万人|600|||||何を指すか不明|児童のいる世帯は907万、児童の人数とも合わず、対象の年齢が不明
+c1108|年収600万円以下は35.4%|35.4||35.5|https://www.mhlw.go.jp/toukei/saikin/hw/k-tyosa/k-tyosa23/dl/10.pdf|2023年調査||
+c1108|年収300万円以下は10%|10||10.3|https://www.mhlw.go.jp/toukei/saikin/hw/k-tyosa/k-tyosa23/dl/10.pdf|2023年調査||
+c1113|医療費の2割が成果に直結せず|20|||||出典に届かず|見込みの値はあるが、出典の本文で確かめられなかった
+c1115|食料自給率が4割を下回る|40|under|38|https://www.maff.go.jp/j/press/kanbo/anpo/251010.html|2024年度||
+c1124|昨年の総選挙で50議席増|50|||||出典に届かず|党の資料では98→148議席。公的な表を確かめられず
+c1135|38.6万円(賞与込み)|38.6||38.6|https://www.mhlw.go.jp/content/12300000/001685519.pdf|2024年||
+c1137|租税特別措置が50以上|50|over|78|https://www.mof.go.jp/tax_policy/reference/stm_report/fy2024/gaiyou.pdf|2023年度||法人税関係の適用実態調査の項目数
+c1147|雇用者の約7割が中小企業|70||69.7|https://www.chusho.meti.go.jp/koukai/chousa/chu_kigyocnt/2023/231213kigyou3.pdf|2021年6月||
+c1148|単独世帯が約4割|40||38.0|https://www.stat.go.jp/data/kokusei/2020/kekka/pdf/outline_01.pdf|2020年||
+c1151|国会議員数 38か国中36位|36|||||出典に届かず|順位の公的な原典が見つからず
+c1152|1億円の壁|1||1|https://www.cao.go.jp/zei-cho/content/4zen19kai2.pdf|2020年分||負担率は所得5千万〜1億円の27.9%が最も高く、1億円を超えると下がる
+c1153|産業用電気料金 74%上昇|74|||||出典に届かず|資源エネルギー庁の資料を取得できず
+c1162|こども施策 3.6兆円|3.6||3.6|https://www.cas.go.jp/jp/seisaku/kodomo_mirai/pdf/kakugikettei_20231222.pdf|2023年12月||
+c1164|医療費 年約45兆円|45||45.0359|https://www.mhlw.go.jp/toukei/saikin/hw/k-iryohi/22/dl/data.pdf|2021年度||
+c1164|一人あたり36万円|36||35.88|https://www.mhlw.go.jp/toukei/saikin/hw/k-iryohi/22/dl/data.pdf|2021年度||
+c1197|退去強制が確定 約3,100人|3100||3122|https://www.moj.go.jp/isa/content/001446177.pdf|2024年末||
+c1200|エンゲル係数28.3%|28.3||28.3|https://www.stat.go.jp/data/kakei/sokuhou/tsuki/pdf/fies_gaikyo2024.pdf|2024年||
+c1200|43年ぶりの高水準|43||43|https://www.dir.co.jp/report/column/20250801_012299.html|2024年||1981年以来
+c1207|1件23秒|23|||||出典に届かず|英国政府のページを取得できず
+c1207|77%が1分未満|77|||||出典に届かず|同上
+c1281|休業手当の補償率5割未満|50|||||何を指すか不明|
+c1300|早期退職の7割が黒字|70||67.4|https://www.tsr-net.co.jp/data/detail/1202373_1527.html|2025年||名指しされた民間調査
+c1327|雇用の7割が中小企業|70||69.7|https://www.chusho.meti.go.jp/koukai/chousa/chu_kigyocnt/2023/231213kigyou3.pdf|2021年6月||
+c1364|保育士の求人倍率3.54倍|3.54||3.54|https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/e4b817c9-5282-4ccc-b0d5-ce15d7b5018c/0c26b1be/20240424_policies_hoiku_109.pdf|2024年1月||
+c1364|全職種平均1.35倍|1.35||1.35|https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/e4b817c9-5282-4ccc-b0d5-ce15d7b5018c/0c26b1be/20240424_policies_hoiku_109.pdf|2024年1月||
+c1402|年金が13年で実質8.6%削減|8.6|||||統計なし|独自の計算
+c1435|受診回数 OECD2位|2|||||出典に届かず|順位の表を確かめられず
+c1435|平均在院日数 1位|1|||||出典に届かず|同上
+c1493|能登の復興に1000億円|1000||1000|https://www.kantei.go.jp/jp/103/actions/202502/28kaigi.html|2025年2月28日||一般予備費の残額のうち1,000億円を充てる修正
+c1496|自給率30%台後半|40|under|38|https://www.maff.go.jp/j/press/kanbo/anpo/251010.html|2024年度||
+c1519|6か国中最下位|6|||||何を指すか不明|何の順位か文にない
+c1532|196の国と地域|196||196|https://www.cbd.int/information/parties.shtml|締約国数||
+c1532|陸域20.5%|20.5||20.5|https://www.env.go.jp/council/content/12nature03/000049575.pdf|2023年1月||
+c1532|海域13.3%|13.3||13.3|https://www.env.go.jp/council/content/12nature03/000049575.pdf|2023年1月||
+c1541|ASEANで年1500回の対話|1500|||||統計なし|公的な集計が見つからず
+c1551|衆参合計186名|186|||||出典に届かず|選挙前の会派別の公的な表を取得できず
+c1575|若年の起業関心層27%|27|||||出典に届かず|公庫の調査に年齢別の割合が見つからず
+c1584|医療費が毎年1兆円ずつ膨張|1||1.3948|https://www.mhlw.go.jp/toukei/saikin/hw/k-iryohi/23/dl/R05kekka.pdf|2023年度||c0935と同じ
+c1645|食料自給率38%|38||38|https://www.maff.go.jp/j/press/kanbo/anpo/251010.html|2024年度||「先進諸国で最低」は量の主張として数えず
+c1652|3日で1000件以上の意見|1000|||||統計なし|党の独自の集計
+c1657|コンテンツの海外収入 約4.7兆円|4.7||4.7|https://www.cao.go.jp/cool_japan/platform/activity/000117043.pdf|2022年||
+c1667|148カ国中118位|118||118|https://www.gender.go.jp/public/kyodosankaku/2025/202508/202508_02.html|2025年||
+c1705|内部留保601兆円|601||600.9857|https://www.mof.go.jp/pri/reference/ssc/results/r5.pdf|2023年度||
+c1705|1996年 145.3兆円|145.3|||||出典に届かず|
+c1706|10万件以上の声|100000|||||統計なし|党の独自の集計
+c1711|約7割の病院が赤字|70||67.2|https://www.mhlw.go.jp/content/10808000/001588127.pdf|2024年度||医業利益。一般病院は72.7%
+c1734|食料自給率38%|38||38|https://www.maff.go.jp/j/press/kanbo/anpo/251010.html|2024年度||
+c1755|4人に1人ががんで死亡|4||4.184|https://www.mhlw.go.jp/toukei/saikin/hw/jinkou/kakutei24/dl/15_gaikyouR06.pdf|2024年||100÷23.9
+c1757|大企業減税 年11兆円|11|||||統計なし|独自の計算
+c1769|若者と60歳代の投票率の差30%以上|30|over|33.4|https://www.soumu.go.jp/main_content/000255967.pdf|2024年衆院選||68.02−34.62
+c1775|生産性が3割上昇|30|||||出典に届かず|定義と時点に合う値を確かめられず
+c1784|議会の9割が男性|90||85.9|https://www.gender.go.jp/about_danjo/whitepaper/r07/zentai/html/honpen/b1_s01_01.html|2024年||町村議会。衆議院は84.3%
+c1814|年7.5万日の削減|75000||75000|https://gov.uk/government/news/government-built-humphrey-ai-tool-reviews-responses-to-consultation-for-first-time-in-bid-to-save-millions|2025年||
+c1814|2,000万ポンドの削減|2000||2000|https://gov.uk/government/news/government-built-humphrey-ai-tool-reviews-responses-to-consultation-for-first-time-in-bid-to-save-millions|2025年||
+c1818|市民提案 約10,000件|10000|||||出典に届かず|台湾政府の集計を確かめられず
+c1818|約350件が賛同を集めた|350|||||出典に届かず|同上
+c1818|約170件が政策に反映|170|||||出典に届かず|同上
+c1820|基礎年金の満額 7万円未満|7|under|6.9308|https://www.mhlw.go.jp/content/12502000/001383981.pdf|2025年度||
+c1822|再エネの潜在量は需要の7倍|7|||||出典に届かず|政府資料で確かめられたのは「電力供給量の最大2倍」
+c1873|大企業減税 年11兆円超|11|||||統計なし|独自の計算
+c1873|所得1億円を超えると負担率が下がる|1||1|https://www.cao.go.jp/zei-cho/content/4zen19kai2.pdf|2020年分||c1152と同じ
+c1878|医療・介護・生活保護の国費18兆円|18||18.87|https://www.mof.go.jp/policy/budget/budger_workflow/budget/fy2025/seifuan2025/13.pdf|2025年度||12.3208+3.7274+2.8235兆円
+c0128|出生数 前年比5.0%減|5.0||5.0|https://www.mhlw.go.jp/toukei/saikin/hw/jinkou/geppo/s2024/dl/202412.pdf|2024年速報||
+c0128|9年連続で過去最少|9||9|https://www.mhlw.go.jp/toukei/saikin/hw/jinkou/geppo/nengai24/dl/gaikyouR6houdou.pdf|2024年||
+c1590|春闘 2年連続の5%台|5.5||5.52|https://www.mhlw.go.jp/stf/newpage_59573.html|2025年||前年は5.33%。「5%台」は5.0〜6.0とみて5.5で照合
+c1665|物価上昇率 4%超|4|over|4.2|https://www.mhlw.go.jp/toukei/itiran/roudou/monthly/r07/2503p/dl/pdf2503p.pdf|2025年3月||持家の帰属家賃を除く総合。総合なら3.6%
+c1665|3ヶ月連続|3|||||出典に届かず|1月4.7%と3月4.2%は確認。2月の値を確かめられず
+c0211|法人税率 最大40%|40||43.3|https://www.mof.go.jp/tax_policy/summary/corporation/082.pdf|1984年度の最高値||
+c0211|23%まで引き下げ|23||23.2|https://www.mof.go.jp/tax_policy/summary/corporation/082.pdf|現行||
+c0340|2010年代まで5兆円前後|5||4.95|https://www.mod.go.jp/j/press/wp/wp2024/pdf/R06020302.pdf|1997〜2019年度||4.7〜5.3兆円の範囲
+c0340|来年度の当初予算 9兆353億円|90353||90353|https://www.mof.go.jp/public_relations/finance/202605/pdf/202605g.pdf|2026年度||政府案は2025年12月に公表
+c1309|2027年度までにGDP2%|2|||||出典に届かず|方針の原文を確かめられず
+c1309|防衛特別法人税 4%|4||4|https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2025/07taikou_06.htm|2025年度改正||
+c1309|防衛特別所得税 1%|1||1|https://www.mof.go.jp/tax_policy/tax_reform/outline/fy2026/08taikou_06.htm|2026年度改正||
+c1791|エンゲル係数28.3%|28.3||28.3|https://www.stat.go.jp/data/kakei/sokuhou/tsuki/pdf/fies_gaikyo2024.pdf|2024年||
+c0147|7議席から|7|||||出典に届かず|公的な表を確かめられず
+c0147|28議席へ(4倍)|28|||||出典に届かず|報道でのみ確認
+c1795|1億円超から負担率が下がる|1||1|https://www.cao.go.jp/zei-cho/content/4zen19kai2.pdf|2020年分||c1152と同じ
+c0193|国民の約3割以上がスギ花粉症|30|over|38.8|https://www.cas.go.jp/jp/seisaku/kafun/dai1/02siryo2.pdf|2019年||関係学会の調査を厚労省の資料が引用
+c1418|石油と天然ガスが約5割|50|||||出典に届かず|総合エネルギー統計を取得できず
+c0097|歳入比率 国6:地方4|6||6|https://www.soumu.go.jp/main_content/000764608.pdf|総務省の説明資料||国と地方の租税収入は「約3:2」。2023年度の実際の国の割合は63.4%
+c0097|歳出比率 国4:地方6|4||4|https://www.soumu.go.jp/main_content/000764608.pdf|総務省の説明資料||歳出規模は「約2:3」。2023年度の実際の国の割合は45.8%
+c1573|氷河期世代の生活保護 約54万人|54|||||統計なし|党の推計
+c1380|ケアマネの研修は5年毎|5|||||出典に届かず|
+c1096|春闘 2年連続の5%台|5.5||5.52|https://www.mhlw.go.jp/stf/newpage_59573.html|2025年||c1590と同じ
+c1407|物価上昇率 3%超|3|over|3.2|https://www.stat.go.jp/data/cpi/sokuhou/nen/index-z.html|2025年平均||生鮮食品を除く総合は3.1%
+c1461|出生数 前年比5.7%減|5.7||5.7|https://www.mhlw.go.jp/toukei/saikin/hw/jinkou/geppo/nengai24/dl/gaikyouR6houdou.pdf|2024年||686,061人、前年差−41,227人から計算
+c1461|9年連続で過去最少|9||9|https://www.mhlw.go.jp/toukei/saikin/hw/jinkou/geppo/nengai24/dl/gaikyouR6houdou.pdf|2024年||
+c0741|1億円超から負担率が下がる|1||1|https://www.cao.go.jp/zei-cho/content/4zen19kai2.pdf|2020年分||c1152と同じ
+c1874|外為特会の資産 約180兆円|180||191.375|https://www.mof.go.jp/about_mof/mof_budget/special_account/gaitame/gaitame_zaimu2024.pdf|2025年3月末||前年度末は189.6兆円
+c1874|年金積立金 約280兆円|280|||||出典に届かず|公示日前の時点の値を確かめられず
+c1874|日銀のETF等 90兆円|90|||||出典に届かず|時価を確かめられず
+c1254|いじめ 約77万件|77||76.9|https://www.mext.go.jp/a_menu/shotou/seitoshidou/1422178_00006.htm|2024年度||
+c1447|全世代の約4割が孤独|40||39.3|https://www.cao.go.jp/kodoku_koritsu/torikumi/zenkokuchousa/r6/pdf/tyosakekka_gaiyo.pdf|2024年||しばしばある4.3+時々ある15.4+たまにある19.6
+c1208|国民の約4割がスギ花粉症|40||38.8|https://www.cas.go.jp/jp/seisaku/kafun/dai1/02siryo2.pdf|2019年||
+c1262|管轄海域は世界6位|6||6|https://www.biodic.go.jp/cbd/2006/pdf/0926_2_1.pdf|2006年資料||
+c1262|500兆円規模の資源|500|||||統計なし|公的な推計が見つからず
+c1736|歳入比率 国6:地方4|6||6|https://www.soumu.go.jp/main_content/000764608.pdf|総務省の説明資料||国と地方の租税収入は「約3:2」。2023年度の実際の国の割合は63.4%
+c1736|歳出比率 国4:地方6|4||4|https://www.soumu.go.jp/main_content/000764608.pdf|総務省の説明資料||歳出規模は「約2:3」。2023年度の実際の国の割合は45.8%
+c1357|毎年24億円の献金|24|||||出典に届かず|報道では企業・業界団体の合計が24億37万円(2023年)。原本の合計を確かめられず
+c1738|来年度の防衛予算 9兆353億円|90353||90353|https://www.mof.go.jp/public_relations/finance/202605/pdf/202605g.pdf|2026年度||c0340と同じ
+c1061|基礎年金の満額 7万円未満|7|under|6.9308|https://www.mhlw.go.jp/content/12502000/001383981.pdf|2025年度||
+c0087|生活が苦しい 59.6%|59.6||59.6|https://www.mhlw.go.jp/toukei/saikin/hw/k-tyosa/k-tyosa23/dl/10.pdf|2023年||単位は国民ではなく世帯
+c0133|平均年間消費税支出29.8万円|29.8|||||出典に届かず|名指しされた民間レポートを確かめられず
+c1271|消費税 3%、5%、8%、10%|10||10|https://www.mof.go.jp/tax_policy/summary/condition/a02.htm|現行||「必ず法人税が下がる」は量の主張として数えず
+c1430|1990年度の直接税74%|74|||||出典に届かず|
+c1430|1990年度の消費税7.6%|7.6|||||出典に届かず|
+c1430|直近の所得税・法人税53%|53|||||出典に届かず|
+c0233|高齢者の5人に1人が貧困|5|||||出典に届かず|年齢別の貧困率の公的な表を確かめられず
+c1101|年金積立金 200兆円超|200|||||出典に届かず|公示日前の時点の値を確かめられず
+c1201|富裕層の資産が2年で105兆円増|105|||||統計なし|民間の推計だけで、文に調査の名前がない
+c1498|エネルギーの9割が輸入|90||87.4|https://www.enecho.meti.go.jp/about/pamphlet/energy2024/02.html|2022年度||自給率12.6%の残り
+c0075|介護・保育は年100万円以上少ない|100|over|102|https://www.mhlw.go.jp/content/12300000/001685519.pdf|2019年||介護職員との差8.5万円×12か月(年の指定がないので主張に最も近い年)。2024年は8.3万円で99.6万円。保育士の差は確かめられず
+c0385|特例貸付の6割が返済困難|60|||||出典に届かず|
+c0266|特定技能 28万人超|28|over|28.4466|https://www.moj.go.jp/isa/content/001428398.pdf|2024年末||
+c0266|上限82万人|82|||||出典に届かず|公表資料の合計を確かめられず(報道は82万人)
+c0266|これまでの2倍超|2|||||出典に届かず|同上
