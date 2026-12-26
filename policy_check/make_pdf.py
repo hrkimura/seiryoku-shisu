@@ -48,9 +48,11 @@ def to_tex(note: str) -> str:
                 in_list = True
             body.append(r"\item " + inline(line[2:]))
         elif m := re.fullmatch(r"\[ここに画像: (.*)\]", line):
-            body.append(rf"\begin{{center}}\includegraphics[width=\linewidth]{{images/{m[1]}}}\end{{center}}")
+            body.append(rf"\begin{{center}}\includegraphics[width=\linewidth]{{images/{m[1]}}}\end{{center}}\nopagebreak")
         elif m := re.fullmatch(r"\[キャプション: (.*)\]", line):
-            body.append(rf"{{\small {inline(m[1])}\par}}")
+            label, sep, rest = m[1].partition(": ")
+            text = rf"\textbf{{{inline(label)}}}\quad {inline(rest)}" if sep else inline(label)
+            body.append(rf"\begin{{center}}\begin{{minipage}}{{0.9\linewidth}}\small {text}\end{{minipage}}\end{{center}}")
         else:
             body.append(inline(line))
     if in_list:

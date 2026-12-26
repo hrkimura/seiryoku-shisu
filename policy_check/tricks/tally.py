@@ -62,6 +62,12 @@ def in_prices_of(series: dict[int, float], cpi: dict[int, float], base: int) -> 
     return {y: round(v * cpi[base] / cpi[y], 1) for y, v in series.items()}
 
 
+def shares(counts: dict[str, int], least: int) -> dict[str, float] | None:
+    """内訳の割合(%)。合計がleast件に満たなければ、割合は誤解を招くのでNone。"""
+    total = sum(counts.values())
+    return {k: 100 * v / total for k, v in counts.items()} if total >= least else None
+
+
 def main() -> None:
     from prepare import load_labels, source
     from select_checks import combine, load

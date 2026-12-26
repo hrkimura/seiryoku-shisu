@@ -61,3 +61,8 @@ def test_tax_series_is_complete():
 def test_kind_counts_counts_each_sentence_once():
     r = t.kind_counts({"a": {"P": "FG"}, "b": {"P": "FF"}, "c": {"Q": "X"}, "d": {"Q": "G"}})
     assert r == {"P": {"F": 2, "G": 1}, "Q": {"F": 0, "G": 1}}
+
+
+def test_shares_hides_small_totals():
+    assert t.shares({"a": 1, "b": 3, "c": 0}, 4) == {"a": 25, "b": 75, "c": 0}
+    assert t.shares({"a": 1, "b": 2}, 4) is None

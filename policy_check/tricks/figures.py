@@ -8,6 +8,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.font_manager import fontManager  # noqa: E402
 
+from tally import shares  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 OUT = HERE.parents[1] / "notes" / "images"
 fontManager.addfont("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc")
@@ -54,3 +56,45 @@ for ax, title, edu, dfn in ((axes[0], "国の予算だけ(2025年度)", 4.2, 8.7
     clean(ax)
 fig.tight_layout(w_pad=3)
 fig.savefig(OUT / "tricks_defence.png", dpi=160, facecolor="white")
+
+LEAST = 5
+result = json.loads((HERE / "result.json").read_text("utf-8"))
+kinds = {p: {"現状": k["F"], "約束": k["G"]} for p, k in result["kinds"].items()}
+order = sorted(kinds, key=lambda p: -kinds[p]["現状"] / sum(kinds[p].values()))
+verdicts = {p: result["party"].get(p, {}) for p in order}
+
+
+def total(groups):
+    return {k: sum(g.get(k, 0) for g in groups.values()) for k in next(iter(groups.values()))}
+
+
+kinds["全体"], verdicts["全体"] = total(kinds), total(verdicts)
+rows = [*order, "全体"]
+pos = {p: i + (0.5 if p == "全体" else 0) for i, p in enumerate(rows)}
+fig, axes = plt.subplots(1, 2, figsize=(9.6, 6.2), sharey=True)
+panels = (("現状の数字と約束の数字", kinds, {"現状": (BLUE, "white"), "約束": ("#d3dae1", "#191919")}),
+          ("つついた結果", verdicts, {"ひっくり返る": (ORANGE, "#191919"), "弱まる": ("#fbd0b5", "#191919"),
+                                  "変わらない": ("#d3dae1", "#191919"), "確かめられない": ("#8a949e", "#191919")}))
+for ax, (title, groups, colors) in zip(axes, panels):
+    for p in rows:
+        n, pct, left = sum(groups[p].values()), shares(groups[p], LEAST), 0
+        ax.text(103, pos[p], f"{n}件", va="center", color=GRAY, fontsize=11)
+        if pct is None:
+            names = "、".join(f"{k}{v}件" for k, v in groups[p].items() if v)
+            ax.text(1, pos[p], names or "なし", va="center", color=GRAY, fontsize=11)
+            continue
+        for k, (color, ink) in colors.items():
+            ax.barh(pos[p], pct[k], left=left, height=0.66, color=color, edgecolor="white", linewidth=1.5)
+            if pct[k] >= 6:
+                ax.text(left + pct[k] / 2, pos[p], f"{pct[k]:.0f}%", ha="center", va="center", color=ink, fontsize=10)
+            left += pct[k]
+    ax.set(xlim=(0, 118), ylim=(pos["全体"] + 0.5, -0.6), xticks=[])
+    ax.set_yticks(list(pos.values()), rows)
+    ax.tick_params(axis="y", colors="#191919")
+    ax.set_title(title, fontsize=13, loc="left", pad=34)
+    ax.legend([plt.Rectangle((0, 0), 1, 1, color=c) for c, _ in colors.values()], list(colors), loc="lower left",
+              bbox_to_anchor=(-0.01, 0.995), ncol=4, frameon=False, fontsize=10.5, handlelength=0.9,
+              handletextpad=0.4, columnspacing=0.9, borderaxespad=0.2)
+    clean(ax)
+fig.tight_layout(w_pad=2)
+fig.savefig(OUT / "tricks_party.png", dpi=160, facecolor="white")

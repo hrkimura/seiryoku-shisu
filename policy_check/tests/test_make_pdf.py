@@ -16,9 +16,13 @@ def test_to_tex_blocks():
     assert body == [
         r"\title{題}\author{}\date{}\maketitle", "", r"\section*{節}", "本文", r"\begin{itemize}[nosep]",
         r"\item a", r"\item b", r"\end{itemize}", "次",
-        r"\begin{center}\includegraphics[width=\linewidth]{images/x_1.png}\end{center}",
-        r"{\small 図1: 5\%\par}", r"\begin{itemize}[nosep]", r"\item 末", r"\end{itemize}", r"\end{document}"]
+        r"\begin{center}\includegraphics[width=\linewidth]{images/x_1.png}\end{center}\nopagebreak",
+        r"\begin{center}\begin{minipage}{0.9\linewidth}\small \textbf{図1}\quad 5\%\end{minipage}\end{center}", r"\begin{itemize}[nosep]", r"\item 末", r"\end{itemize}", r"\end{document}"]
 
 
 def test_inline_keeps_text_around_two_links():
     assert make_pdf.inline("前[a](u)中[b](v)後") == r"前\href{u}{a}中\href{v}{b}後"
+
+
+def test_caption_without_label():
+    assert r"\small 出典 a\end{minipage}" in make_pdf.to_tex("[キャプション: 出典 a]")
