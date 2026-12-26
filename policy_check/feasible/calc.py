@@ -89,11 +89,12 @@ def main() -> None:
     wage_avg, re_avg = growth(wage[2016], wage[2026], 10), yearly(re_[2014], re_[2024], 10)
     food_point = 4.3 / 7
     under18, people = 13.11 + 5.526 * 3 / 5, 122.85  # 百万人。15〜17歳は15〜19歳の5分の3とみなす
+    under3 = 2.13  # 2026年4月1日、総務省統計局 統計トピックスNo.148
     under16 = 13.11 + 5.526 / 5
     money = {
         "消費税を一律5%": vat_loss(26.688, food_point, 5, 5), "消費税をゼロ": vat_loss(26.688, food_point, 0, 0),
         "食料品だけゼロ": vat_loss(26.688, food_point, 10, 0), "一律8%": vat_loss(26.688, food_point, 8, 8),
-        "子どもに月3万円": under18 * 0.36, "子どもに月1.5万円": under18 * 0.18, "15歳までに月10万円": under16 * 1.2,
+        "子どもに月3万円": under18 * 0.36, "子どもに月1.5万円": under18 * 0.18, "15歳までに月10万円": under16 * 1.2, "児童手当": under18 * 0.12 + under3 * 0.06,
         "全員に10万円": people * 0.1, "全員に2万円": people * 0.02,
     }
     other = {"最低賃金の平均の伸び": wage_avg, "1500円まで": years_at(wage[2026], 1500, wage_avg), "1700円まで": years_at(wage[2026], 1700, wage_avg),

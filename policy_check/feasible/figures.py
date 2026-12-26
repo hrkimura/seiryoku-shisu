@@ -101,24 +101,22 @@ ax.axis("off")
 fig.tight_layout()
 fig.savefig(OUT / "feasible_money.png", dpi=160, facecolor="white")
 
-both = [p for p in parties if p in place["速さ"]]
+pay = json.loads((HERE / "burden.json").read_text("utf-8"))
 fig, ax = plt.subplots(figsize=(8.0, 8.0))
 ax.axvline(0.5, color="#cccccc", lw=1, zorder=0)
-ax.axhline(0.5, color="#cccccc", lw=1, zorder=0)
-for p in both:
-    a, b = place["速さ"][p], place["財源"][p]
-    n = a["n"] + b["n"]
-    ax.errorbar(a["mean"], b["mean"], xerr=a["half"], yerr=b["half"], color=BLUE, alpha=0.35, lw=1.3, zorder=1)
-    ax.scatter(a["mean"], b["mean"], s=45 * n, color=BLUE, alpha=0.75, edgecolor="white", zorder=2)
-    gap = 5 + (45 * n) ** 0.5 / 2
-    side = p == "国民"
-    ax.annotate(f"{p}({a['n']}・{b['n']})", (a["mean"], b["mean"]), xytext=(gap, 0) if side else (0, gap), textcoords="offset points",
-                ha="left" if side else "center", va="center" if side else "bottom", zorder=3,
-                bbox={"boxstyle": "square,pad=0.1", "fc": "white", "ec": "none", "alpha": 0.8})
-for x, yy, t, h, v in ((0.01, 0.99, "財源の書き方は細かめ\n速さはゆるやか", "left", "top"), (0.99, 0.99, "財源の書き方は細かめ\n速さは急", "right", "top"),
-                       (0.01, 0.01, "財源の書き方は薄め\n速さはゆるやか", "left", "bottom"), (0.99, 0.01, "財源の書き方は薄め\n速さは急", "right", "bottom")):
-    ax.text(x, yy, t, ha=h, va=v, color=GRAY, fontsize=10.5)
-ax.set(xlim=(-0.02, 1.02), ylim=(-0.02, 1.02), xticks=[], yticks=[], xlabel="必要な速さ(右ほど、過去の記録に比べて急)", ylabel="財源の書き方(上ほど細かい。まかなえるかどうかではない)")
+for v, t in ((pay["growth"], "成長だけで吸収できる(約{:.0f}兆円)"), (pay["two_percent"], "物価も毎年2%上がれば吸収できる(約{:.0f}兆円)")):
+    ax.axhline(v, color="#c2410c", lw=1, ls=(0, (5, 3)), zorder=0)
+    ax.text(0.01, v + 0.4, t.format(v), color="#c2410c", fontsize=10, va="bottom")
+SPOT = {"自民": (0, 9, "center"), "公明": (-4, -14, "right"), "みらい": (4, -14, "center"), "国民": (-10, 6, "right"),
+        "立憲": (8, 5, "left"), "維新": (9, 5, "left"), "れいわ": (0, 9, "center"), "共産": (9, 6, "left"), "参政": (0, 9, "center")}
+for p, (dx, dy, ha) in SPOT.items():
+    x, v = place["速さ"][p], pay["parties"][p]
+    ax.errorbar(x["mean"], v["left"], xerr=x["half"], color=BLUE, alpha=0.3, lw=1.3, zorder=1)
+    ax.plot([x["mean"]] * 2, [v["left"], v["cost"]], color=BLUE, alpha=0.75, lw=3, zorder=1)
+    ax.scatter(x["mean"], v["left"], s=110, color=BLUE, edgecolor="white", zorder=2, clip_on=False)
+    ax.annotate(p, (x["mean"], v["left"]), xytext=(dx, dy), textcoords="offset points", ha=ha, va="bottom" if dy > 0 else "center", zorder=3)
+ax.set(xlim=(0, 1), ylim=(-2.5, 56), xticks=[], xlabel="ゆるやか  ←  過去の記録に比べた、必要な速さ  →  急", ylabel="書かれた財源では足りない額(年、兆円)")
+ax.text(0.01, 53.6, "太い縦線: 書かれた財源をまったく信じない場合まで\n縦線のない党: 額の書かれた財源がない\n細い横線: 平均の95%の範囲", color=GRAY, fontsize=10, va="top")
 ax.spines[:].set_color("#cccccc")
 fig.tight_layout()
 fig.savefig(OUT / "feasible_map.png", dpi=160, facecolor="white")

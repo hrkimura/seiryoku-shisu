@@ -30,7 +30,7 @@ def test_half_width_shrinks_with_the_number_of_promises():
 def test_parties_the_article_calls_off_center():
     d = json.loads((HERE / "party_map.json").read_text("utf-8"))
     off = {k: {q for q, v in d[k].items() if abs(v["mean"] - 0.5) > v["half"]} for k in d}
-    assert off == {"速さ": {"参政", "自民"}, "財源": {"共産", "自民"}}
+    assert off["速さ"] == {"参政", "自民"}
 
 
 def test_result_is_up_to_date():
