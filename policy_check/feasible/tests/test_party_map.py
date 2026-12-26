@@ -27,10 +27,32 @@ def test_half_width_shrinks_with_the_number_of_promises():
     assert r["い"]["half"] == pytest.approx(2 * r["あ"]["half"])
 
 
-def test_parties_the_article_calls_off_center():
-    d = json.loads((HERE / "party_map.json").read_text("utf-8"))
-    off = {k: {q for q, v in d[k].items() if abs(v["mean"] - 0.5) > v["half"]} for k in d}
-    assert off["速さ"] == {"参政", "自民"}
+def test_compare():
+    from scipy.stats import ttest_ind
+    # 2党だけなら、ふつうの2標本のt検定と同じ
+    x, y = [0.1, 0.2, 0.4], [0.5, 0.9]
+    pooled = (sum((v - sum(g) / len(g)) ** 2 for g in (x, y) for v in g) / 3) ** 0.5
+    stat = {q: {"mean": sum(g) / len(g), "n": len(g), "half": 3.182446 * pooled / len(g) ** 0.5} for q, g in (("あ", x), ("い", y))}
+    p = ttest_ind(x, y).pvalue
+    assert m.compare(stat) == {("あ", "い"): (pytest.approx(p, rel=1e-5), pytest.approx(p, rel=1e-5))}
+    stat = {q: {"mean": v, "n": 5, "half": 0.1} for q, v in (("あ", 0.0), ("い", 0.12), ("う", 0.31))}
+    r = m.compare(stat)
+    assert list(r) == [("あ", "う"), ("い", "う"), ("あ", "い")]
+    raw = [v[0] for v in r.values()]
+    assert [v[1] for v in r.values()] == pytest.approx([3 * raw[0], 2 * raw[1], raw[2]])
+    same = m.compare({q: {"mean": 0.5, "n": 5, "half": 0.1} for q in "あいう"})
+    assert [v[1] for v in same.values()] == [1, 1, 1]
+
+
+def test_what_the_article_says_about_pairs():
+    d = json.loads((HERE / "party_map.json").read_text("utf-8"))["速さ"]
+    r = m.compare(d)
+    apart = {k for k in r if abs(d[k[0]]["mean"] - d[k[1]]["mean"]) > m.pair_half(d[k[0]]) + m.pair_half(d[k[1]])}
+    assert apart == {k for k, v in r.items() if v[0] < 0.05}
+    assert (len(r), len(apart), sum("参政" in k or "自民" in k for k in apart)) == (36, 8, 7)
+    assert {k for k, v in r.items() if v[1] < 0.05} == {("参政", "自民")}
+    text = (HERE.parents[1] / "notes" / "policy00b_feasible_draft.md").read_text("utf-8")
+    assert "36組のうち8組" in text and "7組は参政か自民" in text
 
 
 def test_result_is_up_to_date():

@@ -8,6 +8,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 import matplotlib.ticker  # noqa: E402
 from matplotlib.font_manager import fontManager  # noqa: E402
 
+import party_map  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 fontManager.addfont("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc")
 plt.rcParams.update({"font.family": "Noto Sans CJK JP", "font.size": 12, "text.color": "#191919"})
@@ -53,12 +55,12 @@ SPOT = {"自民": (0, 9, "center"), "公明": (-4, -14, "right"), "みらい": (
         "立憲": (-7, -13, "right"), "維新": (9, 5, "left"), "れいわ": (0, 9, "center"), "共産": (9, 6, "left"), "参政": (-9, 6, "right")}
 for p, (dx, dy, ha) in SPOT.items():
     x, v = place["速さ"][p], pay["parties"][p]
-    ax.errorbar(x["mean"], v["left"], xerr=x["half"], color=BLUE, alpha=0.3, lw=1.3, zorder=1)
+    ax.errorbar(x["mean"], v["left"], xerr=party_map.pair_half(x), color=BLUE, alpha=0.3, lw=1.3, zorder=1)
     ax.plot([x["mean"]] * 2, [v["left"], v["cost"]], color=BLUE, alpha=0.75, lw=3, zorder=1)
     ax.scatter(x["mean"], v["left"], s=110, color=BLUE, edgecolor="white", zorder=2, clip_on=False)
     ax.annotate(p, (x["mean"], v["left"]), xytext=(dx, dy), textcoords="offset points", ha=ha, va="bottom" if dy > 0 else "center", zorder=3)
 ax.set(xlim=(0, 1), ylim=(-3, 72), xticks=[], xlabel="ゆるやか  ←  過去の記録に比べた、必要な速さ  →  急", ylabel="書かれた財源では足りない額(年、兆円)")
-ax.text(0.01, 69.5, "太い縦線: 書かれた財源をまったく信じない場合まで\n縦線のない党: 額の書かれた財源がない\n細い横線: 平均の95%の範囲", color=GRAY, fontsize=10, va="top")
+ax.text(0.01, 69.5, "太い縦線: 書かれた財源をまったく信じない場合まで\n縦線のない党: 額の書かれた財源がない\n細い横線: 重ならない2党は、速さに差がある", color=GRAY, fontsize=10, va="top")
 ax.spines[:].set_color("#cccccc")
 fig.tight_layout()
 fig.savefig(OUT / "feasible_map.png", dpi=160, facecolor="white")

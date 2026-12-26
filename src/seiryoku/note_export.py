@@ -119,7 +119,7 @@ def convert(markdown: str, table_image_dir: Path, table_prefix: str) -> str:
     return "\n".join(out) + "\n"
 
 
-MAX_CHARS = 5000
+MAX_CHARS = 4500
 
 
 _LINK_RE = re.compile(r"\[([^\]]*)\]\([^)]*\)")

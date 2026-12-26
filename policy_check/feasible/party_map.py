@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import json
+from itertools import combinations
 from pathlib import Path
 
 from scipy.stats import t
@@ -33,6 +34,24 @@ def by_party(pairs: list[tuple[str, float]]) -> dict[str, dict[str, float]]:
     free = len(pairs) - len(out)
     sd = (sum((x - mean[q]) ** 2 for q, v in out.items() for x in v) / free) ** 0.5
     return {q: {"mean": mean[q], "n": len(v), "half": float(t.ppf(0.975, free)) * sd / len(v) ** 0.5} for q, v in out.items()}
+
+
+def pair_half(v: dict[str, float]) -> float:
+    """図の横線の半分の幅。件数が同じ2党なら、横線が離れることと、差の検定が5%で有意なことが一致する(約1.4σ)。"""
+    return v["half"] / 2 ** 0.5
+
+
+def compare(stat: dict[str, dict[str, float]]) -> dict[tuple[str, str], tuple[float, float]]:
+    """2党の差のp値と、全部の組の数で補正した(Holm)p値。小さい順。"""
+    free = sum(v["n"] for v in stat.values()) - len(stat)
+    crit = float(t.ppf(0.975, free))
+    raw = sorted((2 * float(t.sf(abs(a["mean"] - b["mean"]) * crit / (a["half"] ** 2 + b["half"] ** 2) ** 0.5, free)), p, q)
+                 for (p, a), (q, b) in combinations(stat.items(), 2))
+    out, worst = {}, 0.0
+    for i, (x, p, q) in enumerate(raw):
+        worst = max(worst, min(1.0, x * (len(raw) - i)))
+        out[p, q] = (x, worst)
+    return out
 
 
 def main() -> None:
