@@ -1,11 +1,11 @@
-"""cost_table.csv から、記事の表1(費用と財源)を作る。"""
+"""cost_table.csv(お金のかかる約束の費用と財源)を読む。"""
 import csv
 import re
 from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-HEADER = "| 約束 | 年の費用 | 財源の記述 |\n|---|---|---|\n"
+MARK = re.compile(r"(\S+?)([◎○△×])")
 
 
 def load() -> list[dict[str, str]]:
@@ -13,9 +13,9 @@ def load() -> list[dict[str, str]]:
         return list(csv.DictReader(f))
 
 
-def markdown(rows: list[dict[str, str]]) -> str:
-    """funding が空の行は、本文だけで扱う約束なので表に出さない。"""
-    return HEADER + "".join(f"| {r['promise']} | {r['cost']} | {r['funding']} |\n" for r in rows if r["funding"])
+def cells(rows: list[dict[str, str]]) -> list[tuple[dict[str, str], dict[str, str]]]:
+    """(行, 党→印)。funding が空の行は、本文だけで扱う約束なので出さない。"""
+    return [(r, dict(MARK.findall(r["funding"]))) for r in rows if r["funding"]]
 
 
 def marks(rows: list[dict[str, str]]) -> Counter:
@@ -29,4 +29,4 @@ def unassigned(rows: list[dict[str, str]], topics: dict[str, dict[str, list[str]
 
 
 if __name__ == "__main__":
-    print(markdown(load()), marks(load()))
+    print(marks(load()))

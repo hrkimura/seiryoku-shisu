@@ -12,8 +12,8 @@ ROWS = [{"topic": "A", "promise": "p", "cost": "1兆円", "funding": "れ◎ 共
         {"topic": "B", "promise": "r", "cost": "2兆円", "funding": "共×", "ids": "c4"}]
 
 
-def test_markdown_skips_rows_without_funding():
-    assert t.markdown(ROWS) == t.HEADER + "| p | 1兆円 | れ◎ 共× |\n| r | 2兆円 | 共× |\n"
+def test_cells_skip_rows_without_funding():
+    assert t.cells(ROWS) == [(ROWS[0], {"れ": "◎", "共": "×"}), (ROWS[2], {"共": "×"})]
 
 
 def test_marks():
@@ -25,13 +25,16 @@ def test_unassigned():
     assert t.unassigned(ROWS, topics) == {"c9"}
 
 
-def test_every_promise_is_assigned_and_the_article_has_the_table():
+def test_every_promise_is_assigned_and_the_article_has_the_counts():
     rows, topics = t.load(), s.parse((HERE / "topics.txt").read_text("utf-8"))
     chosen = {r[0] for r in s.ranked(topics) if r[1] >= s.LEAST}
     by_speed = {"最低賃金の額", "食料自給率", "再生可能エネルギーの割合", "温室効果ガスの削減率"}
     assert chosen - by_speed - {"被選挙権の年齢"} == {r["topic"] for r in rows}
     assert t.unassigned(rows, topics) == set()
-    assert t.markdown(rows) in (HERE.parents[1] / "notes" / "policy00b_feasible_draft.md").read_text("utf-8")
+    n, cells = t.marks(rows), t.cells(rows)
+    assert sum(n.values()) == sum(len(m) for _, m in cells)
+    assert (f"組み合わせは{sum(n.values())}通りあります。費用の額と出所の両方を書いていたのは{n['◎']}、出所だけが{n['○']}でした。"
+            f"{n['△']}は党全体の方針だけで、見つからなかったのは{n['×']}です") in (HERE.parents[1] / "notes" / "policy00b_feasible_draft.md").read_text("utf-8")
 
 
 WORDS = ("最低賃金|消費税|食料自給率|児童手当|子ども手当|給付金|万円.{0,8}給付|再エネ|再生可能|自然エネ|学級|被選挙|温室効果|CO2|カーボン|排出"

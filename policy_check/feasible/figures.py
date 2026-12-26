@@ -8,6 +8,8 @@ import matplotlib.pyplot as plt  # noqa: E402
 import matplotlib.ticker  # noqa: E402
 from matplotlib.font_manager import fontManager  # noqa: E402
 
+import cost_table  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 fontManager.addfont("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc")
 plt.rcParams.update({"font.family": "Noto Sans CJK JP", "font.size": 12, "text.color": "#191919"})
@@ -56,3 +58,58 @@ ax.text(1.05, -0.75, "過去最高の速さ", color=GRAY, va="center")
 ax.set_ylim(len(order) - 0.4, -1.1)
 fig.tight_layout()
 fig.savefig(OUT / "feasible_party.png", dpi=160, facecolor="white")
+
+cells = cost_table.cells(cost_table.load())
+place = json.loads((HERE / "party_map.json").read_text("utf-8"))
+parties = sorted(place["財源"], key=lambda p: -place["財源"][p]["mean"])
+LOOK = {"◎": ("#1c5cab", "white"), "○": ("#6da7ec", "#191919"), "△": ("#d5e6fa", "#191919"), "×": (ORANGE, "white")}
+fig, ax = plt.subplots(figsize=(8.4, 9.6))
+y, topic = 0.0, None
+for row, got in cells:
+    if row["topic"] != topic:
+        topic = row["topic"]
+        y += 0.5 if y else 0
+        ax.text(-8.6, y, topic, color=GRAY, fontsize=10.5, va="center")
+        y += 0.9
+    ax.text(-8.6, y, row["promise"], va="center", fontsize=11)
+    ax.text(-0.75, y, row["cost"].replace("計算していない", "未計算").replace("(事業規模)", ""), va="center", ha="right", fontsize=10.5,
+            color=GRAY if row["cost"] == "計算していない" else "#191919")
+    for i, p in enumerate(parties):
+        if p in got:
+            back, ink = LOOK[got[p]]
+            ax.add_patch(plt.Rectangle((i - 0.46, y - 0.42), 0.92, 0.84, color=back, lw=0))
+            ax.text(i, y, got[p], color=ink, ha="center", va="center", fontsize=13)
+        else:
+            ax.plot(i, y, ".", color="#dddddd", ms=3)
+    y += 1
+for i, p in enumerate(parties):
+    ax.text(i, -0.75, "\n".join(p) if len(p) == 3 else p, ha="center", va="bottom", fontsize=10.5, linespacing=1.0)
+ax.text(-0.75, -0.75, "年の費用", ha="right", va="bottom", fontsize=10.5, color=GRAY)
+for x, (m, t) in zip((-8.2, -4.2, -0.4, 4.6), (("◎", "費用の額と出所"), ("○", "出所だけ"), ("△", "党全体の方針だけ"), ("×", "見つからない"))):
+    ax.add_patch(plt.Rectangle((x - 0.46, y + 0.38), 0.92, 0.84, color=LOOK[m][0], lw=0))
+    ax.text(x, y + 0.8, m, color=LOOK[m][1], ha="center", va="center", fontsize=13)
+    ax.text(x + 0.65, y + 0.8, t, va="center", fontsize=10.5)
+ax.set(xlim=(-8.8, len(parties) - 0.4), ylim=(y + 1.4, -2.6))
+ax.axis("off")
+fig.tight_layout()
+fig.savefig(OUT / "feasible_money.png", dpi=160, facecolor="white")
+
+both = [p for p in parties if p in place["速さ"]]
+fig, ax = plt.subplots(figsize=(7.4, 6.6))
+ax.axvline(0.5, color="#cccccc", lw=1, zorder=0)
+ax.axhline(0.5, color="#cccccc", lw=1, zorder=0)
+for p in both:
+    a, b = place["速さ"][p], place["財源"][p]
+    n = a["n"] + b["n"]
+    ax.scatter(a["mean"], b["mean"], s=45 * n, color=BLUE, alpha=0.75, edgecolor="white", zorder=2)
+    gap = 5 + (45 * n) ** 0.5 / 2
+    side = p == "国民"
+    ax.annotate(f"{p}({a['n']}・{b['n']})", (a["mean"], b["mean"]), xytext=(gap, 0) if side else (0, gap), textcoords="offset points",
+                ha="left" if side else "center", va="center" if side else "bottom")
+for x, yy, t, h, v in ((0.01, 0.99, "財源は細かめ\n速さは急", "left", "top"), (0.99, 0.99, "財源は細かめ\n速さはゆるやか", "right", "top"),
+                       (0.01, 0.01, "財源は薄め\n速さは急", "left", "bottom"), (0.99, 0.01, "財源は薄め\n速さはゆるやか", "right", "bottom")):
+    ax.text(x, yy, t, ha=h, va=v, color=GRAY, fontsize=10.5)
+ax.set(xlim=(0, 1), ylim=(0, 1), xticks=[], yticks=[], xlabel="速さ(右ほど、必要な速さが過去の記録に比べてゆるやか)", ylabel="財源(上ほど、額と出所が細かい)")
+ax.spines[:].set_color("#cccccc")
+fig.tight_layout()
+fig.savefig(OUT / "feasible_map.png", dpi=160, facecolor="white")
