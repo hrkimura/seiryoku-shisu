@@ -75,7 +75,7 @@ def main() -> None:
         ("温室効果ガス", "れいわ", "2030年に70%減", yearly(cut[2024], 70, 6), cut_avg, best_step(cut)),
         ("温室効果ガス", "共産", "2035年度に75%減", yearly(cut[2024], 75, 11), cut_avg, best_step(cut)),
         ("温室効果ガス", "維新・国の目標", "2030年度に46%減", yearly(cut[2024], 46, 6), cut_avg, best_step(cut)),
-        ("温室効果ガス", "自民・立憲など", "2050年に実質ゼロ", yearly(cut[2024], 100, 26), cut_avg, best_step(cut)),
+        ("温室効果ガス", "自民・立憲・公明・国民・維新・れいわ・みらい", "2050年に実質ゼロ", yearly(cut[2024], 100, 26), cut_avg, best_step(cut)),
     ]
     speed = [dict(zip(("topic", "party", "goal", "need", "average", "best"), r)) | {"ratio": r[3] / r[5], "verdict": verdict(*r[3:])}
              for r in rows]

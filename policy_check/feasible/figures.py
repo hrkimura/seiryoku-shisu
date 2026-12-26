@@ -18,7 +18,7 @@ for i, r in enumerate(rows):
     ax.text(r["ratio"] + 0.05 if r["ratio"] > 1 else 1.05, i, f"{r['ratio']:.1f}倍", va="center")
 ax.axvline(1, color=GRAY, lw=1, ls=(0, (4, 3)))
 ax.text(1.03, -0.85, "過去最高の速さ", color=GRAY, va="center")
-ax.set_yticks(range(len(rows)), [f"{r['party']}: {r['topic']} {r['goal']}" for r in rows])
+ax.set_yticks(range(len(rows)), [r["party"] + (":\n" if len(r["party"]) > 15 else ": ") + f"{r['topic']} {r['goal']}" for r in rows])
 ax.set(ylim=(len(rows) - 0.4, -1.2), xlim=(0, 4.9), xticks=[])
 ax.spines[:].set_visible(False)
 ax.tick_params(length=0)
