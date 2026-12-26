@@ -47,6 +47,12 @@ def by_party(rows: dict[str, dict], party: dict[str, str]) -> dict[str, dict[str
     return {p: {v: c[p, v] for v in VERDICTS} for p in sorted({party[k] for k in rows})}
 
 
+def kind_counts(kinds: dict[str, dict[str, str]]) -> dict[str, dict[str, int]]:
+    """党ごとに、事実(F)と目標(G)を含む文を数える。"""
+    c = Counter((p, x) for d in kinds.values() for p, v in d.items() for x in set(v) & {"F", "G"})
+    return {p: {"F": c[p, "F"], "G": c[p, "G"]} for p in sorted({p for p, _ in c})}
+
+
 def starts_with_decline(series: dict[int, float], end: int) -> list[int]:
     """どの年を起点にすると、end の値が起点より小さく見えるか。"""
     return [y for y in sorted(series) if y < end and series[end] < series[y]]
@@ -57,15 +63,19 @@ def in_prices_of(series: dict[int, float], cpi: dict[int, float], base: int) -> 
 
 
 def main() -> None:
-    from prepare import source
+    from prepare import load_labels, source
+    from select_checks import combine, load
 
     src = source()
     lines = lambda n: (HERE / n).read_text("utf-8").splitlines()  # noqa: E731
-    with open(HERE / "checks.csv", encoding="utf-8") as f:
-        chosen = [r["key"] for r in csv.DictReader(f)]
-    rows = merge(parse(lines("checked_raw.txt"), 8), parse(lines("overrides.txt"), 3), chosen)
+    keys = [g.split()[0] for g in lines("groups.txt")]
+    screened = combine(load(lines("screen_a.txt")), load(lines("screen_b.txt")), keys)
+    chosen = [k for k in keys if screened[k]["score"] >= 2]
+    rows = merge(parse(lines("checked_raw.txt") + lines("checked_rest_raw.txt"), 8), parse(lines("overrides.txt"), 3), chosen)
     ocr = {d.name for d in (HERE.parent / "manifestos" / "ocr_pages").iterdir()}
-    left = unseen(chosen, {k: src[k]["doc"].removesuffix(".txt") for k in chosen}, ocr, set(lines("image_checked.txt")))
+    with open(HERE.parent / "compare" / "ocr_fixed.csv", encoding="utf-8") as f:
+        seen = set(lines("image_checked.txt")) | {r["key"] for r in csv.DictReader(f)}
+    left = unseen(chosen, {k: src[k]["doc"].removesuffix(".txt") for k in chosen}, ocr, seen)
     if left:
         raise SystemExit(f"原本の画像を見ていない: {left}")
     party = {k: src[k]["party"] for k in chosen}
@@ -74,7 +84,8 @@ def main() -> None:
         tax = {int(r["year"]): round(float(r["income"]) + float(r["corporate"]), 1) for r in csv.DictReader(f)}
     with open(HERE / "cpi_fiscal.csv", encoding="utf-8") as f:
         real = in_prices_of(tax, {int(r["year"]): float(r["cpi"]) for r in csv.DictReader(f)}, 2023)
-    out = {"total": {v: sum(t[v] for t in table.values()) for v in VERDICTS}, "party": table,
+    kinds = {k: {src[k]["party"]: v} for k, v in load_labels(HERE.parent / "compare" / "labels.txt").items()}
+    out = {"read": dict(Counter(src[k]["party"] for k in keys)), "kinds": kind_counts(kinds), "total": {v: sum(t[v] for t in table.values()) for v in VERDICTS}, "party": table,
            "tax_starts_with_decline": starts_with_decline(tax, 2023), "tax_starts": len(tax) - 1,
            "tax_real_starts_with_decline": starts_with_decline(real, 2023), "tax_real": real}
     (HERE / "result.json").write_text(json.dumps(out, ensure_ascii=False, indent=1) + "\n", "utf-8")

@@ -56,3 +56,8 @@ def test_tax_series_is_complete():
     import csv
     read = lambda n: [int(r["year"]) for r in csv.DictReader(open(t.HERE / n))]  # noqa: E731
     assert read("tax_revenue.csv") == read("cpi_fiscal.csv") == list(range(1987, 2024))
+
+
+def test_kind_counts_counts_each_sentence_once():
+    r = t.kind_counts({"a": {"P": "FG"}, "b": {"P": "FF"}, "c": {"Q": "X"}, "d": {"Q": "G"}})
+    assert r == {"P": {"F": 2, "G": 1}, "Q": {"F": 0, "G": 1}}
