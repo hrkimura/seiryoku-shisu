@@ -62,8 +62,11 @@ def render_table_image(header: list[str], rows: list[list[str]], out_path: Path)
 
     fig, ax = plt.subplots(figsize=(2.6 * len(header), 0.42 * (len(rows) + 1)), dpi=220)
     ax.axis("off")
+    # 等幅の列に入るのは全角で約15字。はみ出す表だけ、列の幅を中身の長さに合わせる
+    widths = [max(sum(0.55 if ord(c) < 128 else 1 for c in r[j]) for r in [header, *rows]) + 2 for j in range(len(header))]
+    col_widths = [w / sum(widths) for w in widths] if max(widths) > 17 else None
     # bbox=[0, 0, 1, 1]で表を軸いっぱいに広げないと、行数に関係なく上下に余白が残る。
-    table = ax.table(cellText=rows, colLabels=header, cellLoc="center", bbox=[0, 0, 1, 1])
+    table = ax.table(cellText=rows, colLabels=header, cellLoc="center", colWidths=col_widths, bbox=[0, 0, 1, 1])
     table.auto_set_font_size(False)
     table.set_fontsize(12)
     for (r, _), cell in table.get_celld().items():

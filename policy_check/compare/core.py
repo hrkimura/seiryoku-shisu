@@ -42,7 +42,7 @@ def step(value: str) -> Decimal:
         return Decimal(1).scaleb(d.as_tuple().exponent)
     digits = value.lstrip("-")
     zeros = len(digits) - len(digits.rstrip("0"))
-    if digits.rstrip("0") == "1" and zeros:
+    if digits.rstrip("0") == "1":
         zeros -= 1
     return Decimal(10) ** zeros
 

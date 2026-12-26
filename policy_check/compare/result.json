@@ -2278,14 +2278,14 @@
    "fit": [
     true,
     true,
-    true,
-    true
+    false,
+    false
    ],
    "fit_one_sided": [
     true,
     true,
-    true,
-    true
+    false,
+    false
    ],
    "support": [
     true,
@@ -3420,8 +3420,8 @@
     1.0
    ],
    "維新": [
-    0.597,
-    1.0
+    0.182,
+    0.818
    ],
    "自民": [
     0.425,

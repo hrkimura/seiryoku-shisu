@@ -18,3 +18,12 @@ data/gikai_term_chain_refresh_progress.json
 
 # 引用した論文・資料の全文(PDFと抽出したテキスト)。出版社などの著作物なので公開リポジトリに含めない。
 papers/
+
+# 各党の公約と統計の原資料(他者の著作物)。取得元のURLは manifesto_sources.csv と theme*/SOURCES.md
+policy_check/manifestos/raw/
+policy_check/theme*/raw/
+policy_check/manifestos/ocr_pages/
+policy_check/manifestos/mirai_2025_repo/
+policy_check/manifestos/tessdata/
+policy_check/output/claims*.csv
+policy_check/manifestos/replaced/
