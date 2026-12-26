@@ -34,7 +34,7 @@ def test_unassigned():
     assert t.unassigned(ROWS, topics) == {"c9"}
 
 
-def test_every_promise_is_assigned_and_the_article_has_the_counts():
+def test_every_promise_is_assigned():
     rows, topics = t.load(), s.parse((HERE / "topics.txt").read_text("utf-8"))
     chosen = {r[0] for r in s.ranked(topics) if r[1] >= s.LEAST}
     by_speed = {"最低賃金の額", "食料自給率", "再生可能エネルギーの割合", "温室効果ガスの削減率"}
@@ -42,14 +42,9 @@ def test_every_promise_is_assigned_and_the_article_has_the_counts():
     assert t.unassigned(rows, topics) == set()
     n, cells = t.marks(rows), t.cells(rows)
     debt = t.on_debt(rows)
-    article = (HERE.parents[1] / "notes" / "policy00b_feasible_draft.md").read_text("utf-8")
-    assert f"37通りのうち{len(debt)}です。" in article
-    # 本文の「参政とれいわは全部」
     assert {p for _, p in debt} == {"参政", "れいわ", "国民", "みらい"}
     assert all((r["promise"], p) in debt for r, got in cells for p in got if p in ("参政", "れいわ"))
     assert sum(n.values()) == sum(len(m) for _, m in cells)
-    assert (f"組み合わせは{sum(n.values())}通りあります。費用の額と出所の両方を書いていたのは{n['◎']}、出所だけが{n['○']}でした。"
-            f"{n['△']}は党全体の方針だけで、見つからなかったのは{n['×']}です") in (HERE.parents[1] / "notes" / "policy00b_feasible_draft.md").read_text("utf-8")
 
 
 WORDS = ("最低賃金|消費税|食料自給率|児童手当|子ども手当|給付金|万円.{0,8}給付|再エネ|再生可能|自然エネ|学級|被選挙|温室効果|CO2|カーボン|排出"

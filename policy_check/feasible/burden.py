@@ -21,17 +21,31 @@ def amount(cell: str, money: dict[str, float]) -> float:
 
 
 def burden(items: list[dict[str, str]], funds: list[dict[str, str]], money: dict[str, float]) -> dict[str, dict[str, float]]:
-    """cost は書かれた財源を信じない場合、left は全部信じる場合に残る額(兆円)。"""
+    """cost は書かれた財源を信じない場合、left は全部信じる場合に残る額(兆円)。unknown は額を出せない約束の数。"""
     cost: dict[str, float] = {}
+    unknown: dict[str, int] = {}
     for r in items:
-        cost[r["party"]] = cost.get(r["party"], 0.0) + amount(r["cost"], money)
+        cost.setdefault(r["party"], 0.0)
+        unknown.setdefault(r["party"], 0)
+        if r["cost"]:
+            cost[r["party"]] += amount(r["cost"], money)
+        else:
+            unknown[r["party"]] += 1
     fund = {r["party"]: float(r["amount"]) for r in funds}
-    return {p: {"cost": c, "left": max(0.0, c - fund.get(p, 0.0))} for p, c in cost.items()}
+    return {p: {"cost": c, "left": max(0.0, c - fund.get(p, 0.0)), "unknown": unknown[p]} for p, c in cost.items()}
 
 
 def price_rise(left: float, debt: float = DEBT, growth: float = POTENTIAL_GROWTH) -> float:
     """赤字が left だけのとき、借金のGDP比を保つのに毎年要る物価上昇の全体(%)。今の物価上昇への上乗せではない。"""
     return max(0.0, 100 * (left / debt - growth))
+
+
+def problems(items: list[dict[str, str]], outside: list[dict[str, str]], party: dict[str, str]) -> list[str]:
+    """数字の約束(番号と党)が、数える側か外した側のどちらか1つに入っているか。"""
+    seen = [(c, r["party"]) for r in items for c in r["ids"].split()] + [(r["id"], r["party"]) for r in outside]
+    ids = [c for c, _ in seen]
+    return ([f"漏れ {c}" for c in party if c not in ids] + [f"二重 {c}" for c in sorted(set(ids)) if ids.count(c) > 1]
+            + [f"党が違うか対象外 {c}" for c, p in seen if party.get(c) != p])
 
 
 def read(name: str) -> list[dict[str, str]]:
