@@ -1,3 +1,4 @@
+import re
 import sys
 from pathlib import Path
 
@@ -31,3 +32,19 @@ def test_every_promise_is_assigned_and_the_article_has_the_table():
     assert chosen - by_speed - {"被選挙権の年齢"} == {r["topic"] for r in rows}
     assert t.unassigned(rows, topics) == set()
     assert t.markdown(rows) in (HERE.parents[1] / "notes" / "policy00b_feasible_draft.md").read_text("utf-8")
+
+
+WORDS = ("最低賃金|消費税|食料自給率|児童手当|子ども手当|給付金|万円.{0,8}給付|再エネ|再生可能|自然エネ|学級|被選挙|温室効果|CO2|カーボン|排出"
+         "|(介護|保育|福祉).{0,40}(賃金|給料|給与|月給|処遇|賃上げ)|(農業|農林|農水).{0,12}予算")
+
+
+def test_no_promise_with_a_topic_word_is_left_out():
+    """題目の語を含む数字の約束は、題目に入れるか、外した理由を excluded.csv に書く。"""
+    sys.path[:0] = [str(HERE.parent), str(HERE.parent / "compare")]
+    from prepare import source
+    texts = source()
+    labels = dict(x.split() for x in (HERE.parent / "compare" / "labels.txt").read_text("utf-8").splitlines() if x.strip())
+    used = {c for ps in s.parse((HERE / "topics.txt").read_text("utf-8")).values() for ids in ps.values() for c in ids}
+    out = {x.split(",")[0] for x in (HERE / "excluded.csv").read_text("utf-8").splitlines()[1:]}
+    found = {c for c, v in labels.items() if "G" in v and re.search(WORDS, re.sub(r"\s", "", texts[c]["sentence"]))}
+    assert found - used == out
