@@ -4,12 +4,14 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(HERE))
+import pytest  # noqa: E402
+
 import cost_table as t  # noqa: E402
 import select_topics as s  # noqa: E402
 
-ROWS = [{"topic": "A", "promise": "p", "cost": "1兆円", "funding": "れ◎ 共×", "ids": "c1 c2"},
-        {"topic": "A", "promise": "q", "cost": "", "funding": "", "ids": "c3"},
-        {"topic": "B", "promise": "r", "cost": "2兆円", "funding": "共×", "ids": "c4"}]
+ROWS = [{"topic": "A", "promise": "p", "cost": "1兆円", "funding": "れ◎ 共×", "debt": "れ", "ids": "c1 c2"},
+        {"topic": "A", "promise": "q", "cost": "", "funding": "", "debt": "", "ids": "c3"},
+        {"topic": "B", "promise": "r", "cost": "2兆円", "funding": "共×", "debt": "", "ids": "c4"}]
 
 
 def test_cells_skip_rows_without_funding():
@@ -18,6 +20,13 @@ def test_cells_skip_rows_without_funding():
 
 def test_marks():
     assert t.marks(ROWS) == {"◎": 1, "×": 2}
+
+
+def test_on_debt():
+    assert t.on_debt(ROWS) == [("p", "れ")]
+    assert t.on_debt([ROWS[0] | {"debt": "れ 共"}]) == [("p", "れ"), ("p", "共")]
+    with pytest.raises(ValueError, match="社"):
+        t.on_debt([ROWS[0] | {"debt": "れ 社"}])
 
 
 def test_unassigned():
@@ -32,6 +41,12 @@ def test_every_promise_is_assigned_and_the_article_has_the_counts():
     assert chosen - by_speed - {"被選挙権の年齢"} == {r["topic"] for r in rows}
     assert t.unassigned(rows, topics) == set()
     n, cells = t.marks(rows), t.cells(rows)
+    debt = t.on_debt(rows)
+    article = (HERE.parents[1] / "notes" / "policy00b_feasible_draft.md").read_text("utf-8")
+    assert f"37通りのうち{len(debt)}です。" in article
+    # 本文の「参政とれいわは全部」
+    assert {p for _, p in debt} == {"参政", "れいわ", "国民", "みらい"}
+    assert all((r["promise"], p) in debt for r, got in cells for p in got if p in ("参政", "れいわ"))
     assert sum(n.values()) == sum(len(m) for _, m in cells)
     assert (f"組み合わせは{sum(n.values())}通りあります。費用の額と出所の両方を書いていたのは{n['◎']}、出所だけが{n['○']}でした。"
             f"{n['△']}は党全体の方針だけで、見つからなかったのは{n['×']}です") in (HERE.parents[1] / "notes" / "policy00b_feasible_draft.md").read_text("utf-8")
