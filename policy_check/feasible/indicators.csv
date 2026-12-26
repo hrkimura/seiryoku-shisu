@@ -1,0 +1,24 @@
+name,kind,skip,best,best_recent,now_year,now,note,source
+最低賃金,率,,7.0,,,,全国加重平均(円)。過去最高は1980年度(日額)で、時間額では6.9%,https://www.mhlw.go.jp/content/11200000/001756428.pdf
+食料自給率,幅,1994,,,,,カロリーベース(%)。冷夏で落ちた翌年の反動(1994年度)は過去最高から除く,https://www.maff.go.jp/j/press/kanbo/anpo/260807.html
+再エネの割合,幅,,,,,,電源構成(%),https://www.env.go.jp/content/000394131.pdf
+温室効果ガス,幅,,5.31,4.45,,,"2013年度からの削減率(%)に直して計算。過去最高は2008年度(総排出量で1,386→1,312百万トン)、直近10年では2020年度(吸収量を引いた値)",https://www.env.go.jp/content/000394131.pdf (総排出量の表は環境省の2024年度確報値の本文)
+名目GDP,率,,21.0,4.9,,,兆円、年度。過去最高は1973年度。直近10年の最高は2023年度。2025年度は2026年12月8日公表の年次推計,https://www5.cao.go.jp/j-j/wp/wp-je25/pdf/p040004.pdf https://www.esri.cao.go.jp/jp/sna/menu.html
+平均給与,率,,,,,,万円、1年を通じて勤務した給与所得者(国税庁)。公約の「賃金」「平均所得」をこれで測り、2024年を基準とみなす,https://www.nta.go.jp/publication/statistics/kokuzeicho/jikeiretsu/01_02.htm
+介護職員の給与,率,,,,,,万円、賞与込みの月額(賃金構造基本統計調査)。看護師・保育士は測っていない,https://www.mhlw.go.jp/content/12300000/001685519.pdf
+農産物・食品の輸出,率,,,,,,億円,https://www.maff.go.jp/j/shokusan/export/e_info/attach/pdf/zisseki-315.pdf
+コンテンツの海外売上,率,,,,,,兆円(ヒューマンメディア)。3年分しか手に入らなかった,https://gamebiz.jp/news/396891 https://www.jetro.go.jp/world/gtir/2026/ch1/sec3/column2/
+自民の女性国会議員,幅,,,,2026,14.2,%。過去の速さは衆院選の当選者の割合、今の値は衆参の合計(2026年9月、59人/416人),https://agora-web.jp/?p=261849 https://www.gender.go.jp/policy/seijibunya/pdf/r03.pdf https://www.gender.go.jp/policy/seijibunya/pdf/hiritsu.pdf https://giinnote.com/kaiha
+新車の電動車,幅,,,,,,%、年度。環境関係の会議資料のグラフから読み取り(2023年度だけは数字の記載),https://www.cas.go.jp/jp/seisaku/gx_jikkou_kaigi/pdf/sankou5.pdf
+難民認定の処理期間,幅,,,,,,か月,https://www.moj.go.jp/isa/publications/press/07_00054.html
+訪日客,幅,2022 2023 2024,,,,,万人。新型コロナの後の反動(2022〜2024年)は過去最高から除く,https://www.jnto.go.jp/statistics/data/_files/20260819_1615-6.pdf
+訪日客の消費額,率,2022 2023 2024,,,,,億円。同上,https://www.mlit.go.jp/kankocho/content/001126525.pdf https://www.mlit.go.jp/kankocho/content/002020023.pdf https://www.mlit.go.jp/kankocho/content/002020295.pdf https://honichi.com/news/2026/01/21/inbound-consumption-202510-12/
+石炭火力の割合,幅,,,,,,電源構成(%),https://www.env.go.jp/content/000394131.pdf
+エネルギー消費,幅,,,,,,最終エネルギー消費の2013年度からの削減率(%)に直して計算。2014〜2018年度の値は手に入らなかった,https://www.enecho.meti.go.jp/statistics/total_energy/pdf/gaiyou2022fykaku.pdf https://www.env.go.jp/content/000408514.pdf
+排出ゼロの保有車,幅,,,,,,電気自動車と燃料電池車が保有台数に占める割合(%)、年度末,https://www.mlit.go.jp/jidosha/content/002005060.pdf https://www.airia.or.jp/publish/statistics/hoyuudaisuusuii_2026.pdf
+原子力の割合,幅,,,,,,電源構成(%),https://www.env.go.jp/content/000394131.pdf
+動いている原発,幅,,,,,,震災後に再稼働した基数(年末、2026年は8月),https://www.jaif.or.jp/cms_admin/wp-content/uploads/2026/08/jp-npps-operation20260807.pdf
+有機農業の面積,幅,,,,,,万ha。25%は国の目標と同じ100万haとみなす,https://www.maff.go.jp/chushi/nousei/kochi/photo/attach/pdf/06photo-7.pdf
+米の輸出,幅,,,,,,トン。3か月分は、令和6年の需要量711万玄米トンの4分の1とみなす,https://www.maff.go.jp/hokuriku/seisan/supply/attach/pdf/r7komesaron-7.pdf https://www.maff.go.jp/j/seisan/keikaku/soukatu/attach/pdf/mr-1003.pdf
+電子カルテ,幅,,,,,,一般病院と一般診療所を合わせた普及率(%),https://www.mhlw.go.jp/content/10808000/001608407.pdf
+病床の削減,幅,,,,,,病院と一般診療所の病床の合計。約束の時点で最新の2024年から11万床減らすとみなす,https://www.mhlw.go.jp/toukei/saikin/hw/iryosd/25/dl/11gaikyou07.pdf

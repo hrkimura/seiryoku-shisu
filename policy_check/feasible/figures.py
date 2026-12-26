@@ -1,26 +1,58 @@
-"""記事の図。result.json の値を描くだけ。"""
+"""記事の図。result.json と party_result.json の値を描くだけ。"""
 import json
 from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+import matplotlib.ticker  # noqa: E402
 from matplotlib.font_manager import fontManager  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 fontManager.addfont("/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc")
 plt.rcParams.update({"font.family": "Noto Sans CJK JP", "font.size": 12, "text.color": "#191919"})
 BLUE, ORANGE, GRAY = "#257de0", "#f47230", "#666666"
-rows = sorted(json.loads((HERE / "result.json").read_text("utf-8"))["speed"], key=lambda r: -r["ratio"])
-fig, ax = plt.subplots(figsize=(8.4, 6.0))
-for i, r in enumerate(rows):
-    ax.barh(i, r["ratio"], height=0.62, color=ORANGE if r["ratio"] > 1 else BLUE)
-    ax.text(r["ratio"] + 0.05 if r["ratio"] > 1 else 1.05, i, f"{r['ratio']:.1f}倍", va="center")
-ax.axvline(1, color=GRAY, lw=1, ls=(0, (4, 3)))
-ax.text(1.03, -0.85, "過去最高の速さ", color=GRAY, va="center")
-ax.set_yticks(range(len(rows)), [r["party"] + (":\n" if len(r["party"]) > 15 else ": ") + f"{r['topic']} {r['goal']}" for r in rows])
-ax.set(ylim=(len(rows) - 0.4, -1.2), xlim=(0, 4.9), xticks=[])
-ax.spines[:].set_visible(False)
-ax.tick_params(length=0)
+TICKS = [0.1, 0.3, 1, 3, 10, 30]
+OUT = HERE.parents[1] / "notes" / "images"
+
+
+def axis(ax, low):
+    ax.set_xscale("log")
+    ax.axvline(1, color=GRAY, lw=1, ls=(0, (4, 3)), zorder=1)
+    ax.set_xticks(TICKS, [f"{t:g}倍" for t in TICKS], color=GRAY)
+    ax.xaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+    ax.spines[:].set_visible(False)
+    ax.tick_params(length=0)
+    ax.set_xlim(low, 75)
+
+
+speed = json.loads((HERE / "result.json").read_text("utf-8"))["speed"]
+merged = {}
+for r in speed:
+    merged.setdefault((r["topic"], r["goal"], r["ratio"]), []).append(r["party"])
+rows = sorted(merged.items(), key=lambda x: -x[0][2])
+fig, ax = plt.subplots(figsize=(8.4, 12.8))
+for i, ((_, _, v), _) in enumerate(rows):
+    ax.barh(i, v - 1, left=1, height=0.62, color=ORANGE if v > 1 else BLUE)
+    ax.text(v * 1.08 if v > 1 else v / 1.08, i, f"{v:.0f}倍" if v >= 10 else f"{v:.1f}倍" if v >= 0.95 else f"{v:.2f}倍", va="center", ha="left" if v > 1 else "right")
+ax.set_yticks(range(len(rows)), ["・".join(p) + (":\n" if len(p) > 3 else ": ") + f"{t.replace('自民の', '党の')} {g}" for (t, g, _), p in rows], fontsize=11, linespacing=1.0)
+axis(ax, 0.035)
+ax.text(1.05, -1.0, "過去最高の速さ", color=GRAY, va="center")
+ax.set_ylim(len(rows) - 0.4, -1.5)
 fig.tight_layout()
-fig.savefig(HERE.parents[1] / "notes" / "images" / "feasible_speed.png", dpi=160, facecolor="white")
+fig.savefig(OUT / "feasible_speed.png", dpi=160, facecolor="white")
+
+mean = json.loads((HERE / "party_result.json").read_text("utf-8"))["全部"]["mean"]
+fig, ax = plt.subplots(figsize=(8.4, 4.8))
+order = sorted(mean, key=mean.get, reverse=True)
+for i, p in enumerate(order):
+    v = sorted(r["ratio"] for r in speed if r["party"] == p)
+    ax.plot([v[0], v[-1]], [i, i], color="#dddddd", lw=2, zorder=0)
+    ax.scatter(v, [i] * len(v), s=62, color=[ORANGE if x > 1 else BLUE for x in v], alpha=0.75, edgecolor="white", zorder=2)
+    ax.plot([mean[p]] * 2, [i - 0.3, i + 0.3], color="#191919", lw=2.5, zorder=3)
+ax.set_yticks(range(len(order)), [f"{p}({sum(r['party'] == p for r in speed)}件)" for p in order])
+axis(ax, 0.08)
+ax.text(1.05, -0.75, "過去最高の速さ", color=GRAY, va="center")
+ax.set_ylim(len(order) - 0.4, -1.1)
+fig.tight_layout()
+fig.savefig(OUT / "feasible_party.png", dpi=160, facecolor="white")

@@ -7,9 +7,8 @@ import math
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+CUTS = ("温室効果ガス", "エネルギー消費")
 GHG_BASE = 1394          # 2013年度の排出量(百万トン)。削減目標は、この値に対する排出・吸収量で測る
-WAGE_BEST = 7.0          # 1980年度(日額)。時間額では6.9%
-RICE_REBOUND = 1994      # 冷夏で37%に落ちた翌年の反動(+9ポイント)。実力の伸びではないので除く
 
 
 def yearly(now: float, goal: float, years: int) -> float:
@@ -27,12 +26,14 @@ def years_at(now: float, goal: float, rate: float) -> float:
     return math.log(goal / now) / math.log(1 + rate / 100)
 
 
-def best_step(series: dict[int, float], skip: int | None = None) -> float:
-    return max(series[y] - series[y - 1] for y in series if y - 1 in series and y != skip)
+def best_step(series: dict[int, float], kind: str = "幅", down: bool = False, skip: frozenset[int] = frozenset(), since: int = 0) -> float:
+    """目標の向きに一番大きく動いたときの、1年あたりの幅か率。調査が毎年でなければ、調査の間の1年あたり。
 
-
-def verdict(need: float, average: float, best: float) -> str:
-    return "今の速さで届く" if need <= average else "過去最高なら届く" if need <= best else "前例がない"
+    skip の年で終わる区間と、since より前に終わる区間は数えない。
+    """
+    step = growth if kind == "率" else yearly
+    years = sorted(series)
+    return max((-1 if down else 1) * step(series[p], series[y], y - p) for p, y in zip(years, years[1:]) if y not in skip and y >= since)
 
 
 def vat_loss(national: float, food_per_point: float, standard_to: float, food_to: float) -> float:
@@ -50,35 +51,42 @@ def load(path: Path) -> dict[str, dict[int, float]]:
     return out
 
 
+def read(name: str) -> list[dict[str, str]]:
+    with (HERE / name).open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def percent_cut(series: dict[int, float], base: float) -> dict[int, float]:
+    return {y: 100 * (1 - v / base) for y, v in series.items()}
+
+
+def speeds(goals: list[dict[str, str]], indicators: dict[str, dict[str, str]], series: dict[str, dict[int, float]]) -> list[dict]:
+    """約束ごとの、必要な速さと過去最高の速さ。recent は、過去最高を直近10年に限ったもの。rebound は、反動の年も過去最高に数えたもの。"""
+    out = []
+    for g in goals:
+        i, s = indicators[g["indicator"]], series[g["indicator"]]
+        last = int(i["now_year"] or max(s))
+        now, target, years = float(i["now"] or s[last]), float(g["target"]), int(g["deadline"]) - last
+        down, skip = target < now, frozenset(map(int, i["skip"].split()))
+        need = abs((growth if i["kind"] == "率" else yearly)(now, target, years))
+        best = float(i["best"] or best_step(s, i["kind"], down, skip))
+        recent = float(i["best_recent"] or best_step(s, i["kind"], down, skip, max(s) - 9))
+        rebound = float(i["best"] or best_step(s, i["kind"], down))
+        out.append({"topic": g["indicator"], "party": g["party"], "goal": g["goal"], "deadline": int(g["deadline"]), "kind": i["kind"],
+                    "need": need, "best": best, "ratio": need / best, "recent": need / recent, "as_rate": need / best, "rebound": need / rebound})
+        # 削減率と、減らす約束(ゼロまで減らすものは率で測れない)は、幅のまま
+        if i["kind"] == "幅" and not down and g["indicator"] not in CUTS:
+            out[-1]["as_rate"] = growth(now, target, years) / best_step({y: v for y, v in s.items() if v > 0}, "率", False, skip)
+    return out
+
+
 def main() -> None:
     s = load(HERE / "series.csv")
-    wage, re_, food = s["最低賃金"], s["再エネ"], s["食料自給率"]
-    cut = {y: 100 * (1 - v / GHG_BASE) for y, v in s["温室効果ガス"].items()}
-    wage_avg = growth(wage[2016], wage[2026], 10)
-    re_avg, cut_avg, food_avg = yearly(re_[2014], re_[2024], 10), yearly(cut[2014], cut[2024], 10), yearly(food[2015], food[2025], 10)
-    long_food = [73, 68, 66, 65, 62, 60, 58, 57, 55, 55, 54, 53, 53, 54, 54, 53, 52, 53, 52, 53, 53, 51, 50, 50, 49, 48, 46, 46, 37,
-                 46, 43, 42, 41, 40, 40, 40, 40, 40, 40, 40, 40, 39, 40, 41, 40, 39, 39, 39, 39, 39, 39, 38, 38, 37, 38, 37, 38, 38,
-                 38, 38, 37]
-    food_long = dict(enumerate(long_food, 1965))
-    assert {y: food_long[y] for y in food} == food
-    food_best = best_step(food_long, RICE_REBOUND)
-    rows = [
-        ("最低賃金", "公明", "2029年度に1,500円", growth(wage[2026], 1500, 3), wage_avg, WAGE_BEST),
-        ("食料自給率", "参政", "10年で2倍", yearly(food[2025], 2 * food[2025], 10), food_avg, food_best),
-        ("食料自給率", "参政", "2050年に100%", yearly(food[2025], 100, 25), food_avg, food_best),
-        ("再エネの割合", "れいわ", "2030年に70%", yearly(re_[2024], 70, 6), re_avg, best_step(re_)),
-        ("再エネの割合", "共産", "2035年度に80%", yearly(re_[2024], 80, 11), re_avg, best_step(re_)),
-        ("再エネの割合", "共産", "2040年度に100%", yearly(re_[2024], 100, 16), re_avg, best_step(re_)),
-        ("再エネの割合", "立憲・れいわ", "2050年に100%", yearly(re_[2024], 100, 26), re_avg, best_step(re_)),
-        ("再エネの割合", "国民", "2030年代に40%", yearly(re_[2024], 40, 15), re_avg, best_step(re_)),
-        ("再エネの割合", "国の目標", "2030年度に36%", yearly(re_[2024], 36, 6), re_avg, best_step(re_)),
-        ("温室効果ガス", "れいわ", "2030年に70%減", yearly(cut[2024], 70, 6), cut_avg, best_step(cut)),
-        ("温室効果ガス", "共産", "2035年度に75%減", yearly(cut[2024], 75, 11), cut_avg, best_step(cut)),
-        ("温室効果ガス", "維新・国の目標", "2030年度に46%減", yearly(cut[2024], 46, 6), cut_avg, best_step(cut)),
-        ("温室効果ガス", "自民・立憲・公明・国民・維新・れいわ・みらい", "2050年に実質ゼロ", yearly(cut[2024], 100, 26), cut_avg, best_step(cut)),
-    ]
-    speed = [dict(zip(("topic", "party", "goal", "need", "average", "best"), r)) | {"ratio": r[3] / r[5], "verdict": verdict(*r[3:])}
-             for r in rows]
+    s["温室効果ガス"] = percent_cut(s["温室効果ガス"], GHG_BASE)
+    s["エネルギー消費"] = percent_cut(s["エネルギー消費"], s["エネルギー消費"][2013])
+    wage, re_ = s["最低賃金"], s["再エネの割合"]
+    speed = speeds(read("goals.csv"), {i["name"]: i for i in read("indicators.csv")}, s)
+    wage_avg, re_avg = growth(wage[2016], wage[2026], 10), yearly(re_[2014], re_[2024], 10)
     food_point = 4.3 / 7
     under18, people = 13.11 + 5.526 * 3 / 5, 122.85  # 百万人。15〜17歳は15〜19歳の5分の3とみなす
     under16 = 13.11 + 5.526 / 5
@@ -89,10 +97,11 @@ def main() -> None:
         "全員に10万円": people * 0.1, "全員に2万円": people * 0.02,
     }
     other = {"最低賃金の平均の伸び": wage_avg, "1500円まで": years_at(wage[2026], 1500, wage_avg), "1700円まで": years_at(wage[2026], 1700, wage_avg),
-             "再エネ100%まで": (100 - re_[2024]) / re_avg}
+             "再エネ100%まで": (100 - re_[2024]) / re_avg,
+             "再エネの国の目標36%": yearly(re_[2024], 36, 6) / best_step(re_)}
     (HERE / "result.json").write_text(json.dumps({"speed": speed, "money": money, "other": other}, ensure_ascii=False, indent=1) + "\n", "utf-8")
-    for r in speed:
-        print(f"{r['topic']} {r['party']} {r['goal']}: 必要{r['need']:.2f} 平均{r['average']:.2f} 最高{r['best']:.2f} {r['ratio']:.2f}倍 {r['verdict']}")
+    for r in sorted(speed, key=lambda r: r["ratio"]):
+        print(f"{r['party']} {r['topic']} {r['goal']}: 必要{r['need']:.2f} 最高{r['best']:.2f} {r['ratio']:.2f}倍(直近10年なら{r['recent']:.2f}倍)")
     print({k: round(v, 2) for k, v in (money | other).items()})
 
 
