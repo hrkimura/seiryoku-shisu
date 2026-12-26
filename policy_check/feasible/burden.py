@@ -9,6 +9,12 @@ HERE = Path(__file__).resolve().parent
 DEBT = 1304  # 兆円。国と地方の公債等残高、2026年度(内閣府 中長期試算 2026年7月)
 DEFICIT = 13.4  # 兆円。同じ試算の国と地方の財政収支の赤字
 POTENTIAL_GROWTH = 0.008
+GDP = 1304.3 / 1.892  # 兆円。同じ試算の残高 ÷ 残高のGDP比、2026年度
+# 内閣府 短期日本経済マクロ計量モデル(2022年版)の表2-3と表2-5。財政収支のGDP比への影響(ポイント)、1〜3年目
+INCOME_TAX = (0.96, 0.89, 0.86)  # GDPの1%の減税
+VAT_POINT = (0.32, 0.24, 0.21)  # 消費税率1ポイント
+# 赤字がGDP比で1ポイント増えたときの長期金利(ポイント)。低いほうは同じモデルの3年目、高いほうは三菱UFJリサーチ&コンサルティング(2009年)の13か国の推計
+RATE = (0.04, 0.146)
 
 
 def amount(cell: str, money: dict[str, float]) -> float:
@@ -35,6 +41,14 @@ def burden(items: list[dict[str, str]], funds: list[dict[str, str]], money: dict
     return {p: {"cost": c, "left": max(0.0, c - fund.get(p, 0.0)), "unknown": unknown[p]} for p, c in cost.items()}
 
 
+def feedback(left: float, vat: float, vat_point: float) -> tuple[float, float]:
+    """足りない額に、減税で戻る税収と、増えた赤字で上がる金利の利払いを入れた額の幅。vat は left のうち消費税の減税、vat_point は1ポイント分の税収。"""
+    vat = min(vat, left)
+    nets = [vat / vat_point * v / 100 * GDP + (left - vat) * i for i, v in zip(INCOME_TAX, VAT_POINT)]
+    ranges = [n + n / GDP * k * DEBT for n in nets for k in RATE]
+    return min(ranges), max(ranges)
+
+
 def price_rise(left: float, debt: float = DEBT, growth: float = POTENTIAL_GROWTH) -> float:
     """赤字が left だけのとき、借金のGDP比を保つのに毎年要る物価上昇の全体(%)。今の物価上昇への上乗せではない。"""
     return max(0.0, 100 * (left / debt - growth))
@@ -56,10 +70,16 @@ def read(name: str) -> list[dict[str, str]]:
 def main() -> None:
     money = json.loads((HERE / "result.json").read_text("utf-8"))["money"]
     parties = burden(read("burden.csv"), read("written_funds.csv"), money)
+    vat: dict[str, float] = {}
+    for r in read("burden.csv"):
+        if r["vat"]:
+            vat[r["party"]] = vat.get(r["party"], 0.0) + amount(r["vat"], money)
+    for p, v in parties.items():
+        v["feedback"] = feedback(v["left"], vat.get(p, 0.0), money["消費税をゼロ"] / 10)
     (HERE / "burden.json").write_text(json.dumps({"growth": DEBT * POTENTIAL_GROWTH, "two_percent": DEBT * (POTENTIAL_GROWTH + 0.02),
                                                   "parties": parties}, ensure_ascii=False, indent=1) + "\n", "utf-8")
     for p, v in parties.items():
-        print(p, {k: round(x, 1) for k, x in v.items()}, f"物価{price_rise(v['left']):.1f}% 今の赤字も入れて{price_rise(v['left'] + DEFICIT):.1f}% 1人{v['left'] / 1.2285:.0f}万円")
+        print(p, {k: round(x, 1) for k, x in v.items() if k != "feedback"}, "景気と金利を入れて%.1f〜%.1f" % v["feedback"], f"物価{price_rise(v['left']):.1f}% 今の赤字も入れて{price_rise(v['left'] + DEFICIT):.1f}% 1人{v['left'] / 1.2285:.0f}万円")
 
 
 if __name__ == "__main__":

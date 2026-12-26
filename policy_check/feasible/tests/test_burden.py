@@ -27,6 +27,17 @@ def test_burden():
         "う": {"cost": 1, "left": 1, "unknown": 2}, "え": {"cost": 0, "left": 0, "unknown": 1}}
 
 
+def test_feedback():
+    # 消費税の分は1ポイントあたりの影響、残りは所得税の割合で縮み、金利は残った赤字に比例する
+    def end(vat, rest, year, k):
+        n = vat / 3 * b.VAT_POINT[year] / 100 * b.GDP + rest * b.INCOME_TAX[year]
+        return n * (1 + k * b.DEBT / b.GDP)
+    assert b.feedback(50, 30, 3) == pytest.approx((end(30, 20, 2, 0.04), end(30, 20, 0, 0.146)))
+    assert b.feedback(10, 30, 3) == pytest.approx((end(10, 0, 2, 0.04), end(10, 0, 0, 0.146)))
+    assert b.feedback(0, 30, 3) == (0, 0)
+    assert b.GDP == pytest.approx(689.4, abs=0.1)
+
+
 def test_price_rise():
     assert b.price_rise(30, 1000, 0.01) == pytest.approx(2)
     assert b.price_rise(10, 1000, 0.01) == 0
@@ -53,7 +64,7 @@ def test_all_467_promises_are_sorted():
 def test_result_is_up_to_date():
     d = json.loads((HERE / "burden.json").read_text("utf-8"))
     money = json.loads((HERE / "result.json").read_text("utf-8"))["money"]
-    assert d["parties"] == b.burden(b.read("burden.csv"), b.read("written_funds.csv"), money)
+    assert {p: {k: x for k, x in v.items() if k != "feedback"} for p, v in d["parties"].items()} == b.burden(b.read("burden.csv"), b.read("written_funds.csv"), money)
 
 
 def test_article_numbers():
@@ -67,5 +78,9 @@ def test_article_numbers():
               "れいわ{unknown}、".format(**p["れいわ"]), "国民{unknown}、".format(**p["国民"]), "自民{unknown}、".format(**p["自民"]),
               "参政{unknown}など".format(**p["参政"])):
         assert t in text, t
+    (a1, a2), (r1, r2) = p["参政"]["feedback"], p["れいわ"]["feedback"]
+    assert f"参政は約{a1:.0f}〜{a2:.0f}兆円、れいわは約{r1:.0f}〜{r2:.0f}兆円" in text
     line = b.DEBT * b.POTENTIAL_GROWTH
+    # 本文の「線の上か下かは、どの党も変わりません」
+    assert all((v["left"] < line) == (e < line) for v in p.values() for e in v["feedback"])
     assert {q for q, v in p.items() if v["left"] < line} == {"立憲", "維新", "自民", "公明", "共産", "中道", "保守"}
