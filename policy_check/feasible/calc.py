@@ -6,6 +6,8 @@ import json
 import math
 from pathlib import Path
 
+import own_cost
+
 HERE = Path(__file__).resolve().parent
 CUTS = ("温室効果ガス", "エネルギー消費")
 GHG_BASE = 1394          # 2013年度の排出量(百万トン)。削減目標は、この値に対する排出・吸収量で測る
@@ -97,6 +99,7 @@ def main() -> None:
         "子どもに月3万円": under18 * 0.36, "子どもに月1.5万円": under18 * 0.18, "15歳までに月10万円": under16 * 1.2, "児童手当": under18 * 0.12 + under3 * 0.06,
         "全員に10万円": people * 0.1, "全員に2万円": people * 0.02,
     }
+    money |= own_cost.money(money["消費税を一律5%"])
     other = {"最低賃金の平均の伸び": wage_avg, "1500円まで": years_at(wage[2026], 1500, wage_avg), "1700円まで": years_at(wage[2026], 1700, wage_avg),
              "再エネ100%まで": (100 - re_[2024]) / re_avg,
              "再エネの国の目標36%": yearly(re_[2024], 36, 6) / best_step(re_)}

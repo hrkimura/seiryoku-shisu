@@ -22,6 +22,7 @@ papers/
 # 各党の公約と統計の原資料(他者の著作物)。取得元のURLは manifesto_sources.csv と theme*/SOURCES.md
 policy_check/manifestos/raw/
 policy_check/theme*/raw/
+policy_check/feasible/raw_cost/
 policy_check/manifestos/ocr_pages/
 policy_check/manifestos/mirai_2025_repo/
 policy_check/manifestos/tessdata/
