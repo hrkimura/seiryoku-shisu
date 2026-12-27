@@ -13,3 +13,10 @@ PDFは `pdftotext -layout` で同じ名前の .txt にする。
 | jinsui202612.pdf | https://www.stat.go.jp/data/jinsui/pdf/202612.pdf |
 | wb_fx.json | https://api.worldbank.org/v2/country/JPN/indicator/PA.NUS.FCRF?format=json&per_page=100 |
 | sansei_pt.pdf | https://sanseito.jp/nppoj/wp-content/uploads/R71225_国民負担率35実現プロジェクトチーム提言書.pdf |
+
+2026-12-27に追加
+
+| 資料 | 取得元 |
+|---|---|
+| fred_exjpus.csv(円ドルの月次。四半期は月の値の平均) | https://fred.stlouisfed.org/series/EXJPUS |
+| 安藤裕議員の発言(2026-10-19 予算委員会、11-11 本会議、11-13 消費税・支援金法案に関する特別委員会、いずれも参院) | 国会会議録検索システム https://kokkai.ndl.go.jp/ |

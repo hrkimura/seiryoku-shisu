@@ -40,6 +40,25 @@ def burden():
     fig.savefig(OUT / "tax_burden.png", dpi=160)
 
 
+def takehome():
+    t = r["take_home"]
+    rows = [("公約のいう\n今の手取り", 50, GRAY, "およそ半分"),
+            ("実際の手取り\n(給与などの天引き後)", t["narrow"] * 100, BLUE, None),
+            ("会社負担の保険料と\n消費税も引いた場合", t["wide"] * 100, BLUE, None)]
+    fig, ax = plt.subplots(figsize=(8.4, 3.3))
+    for i, (_, v, c, label) in enumerate(rows):
+        ax.barh(i, v, color=c, height=0.5)
+        ax.text(max(v, 200 / 3) + 1.2 if label is None else v + 1.2, i, label or f"{v:.0f}%", va="center")
+    ax.axvline(200 / 3, color="#191919", lw=1.2, ls="--")
+    ax.text(200 / 3 + 0.8, -0.62, "参政党の目標 3分の2", va="center", fontsize=11)
+    ax.set_yticks(range(3), [x[0] for x in rows], fontsize=11)
+    ax.set(xlim=(0, 100), ylim=(2.5, -0.85), xticks=range(0, 101, 20))
+    ax.set_xlabel("収入に占める手取りの割合(%)", color="#666666")
+    clean(ax)
+    fig.tight_layout()
+    fig.savefig(OUT / "tax_takehome.png", dpi=160)
+
+
 def package():
     fig, ax = plt.subplots(figsize=(8.4, 3.2))
     x = 0
@@ -80,5 +99,6 @@ def debt():
 
 
 burden()
+takehome()
 package()
 debt()
