@@ -25,7 +25,7 @@ def burden():
     t = r["take_home"]
     rows = [("国民負担率(2026年度の見通し)\n国民所得に対する税と保険料の全体", r["burden"]["2026"]["rate"], GRAY),
             ("働く世帯の負担、広い数え方\n会社負担の保険料と消費税も含む", (1 - t["wide"]) * 100, BLUE),
-            ("働く世帯の負担、天引き分\n給与などから引かれる税と保険料", (1 - t["narrow"]) * 100, BLUE)]
+            ("働く世帯の負担\n直接税と社会保険料など", (1 - t["narrow"]) * 100, BLUE)]
     fig, ax = plt.subplots(figsize=(8.4, 3.3))
     for i, (_, v, c) in enumerate(rows):
         ax.barh(i, v, color=c, height=0.5)
@@ -43,7 +43,7 @@ def burden():
 def takehome():
     t = r["take_home"]
     rows = [("公約のいう\n今の手取り", 50, GRAY, "およそ半分"),
-            ("実際の手取り\n(給与などの天引き後)", t["narrow"] * 100, BLUE, None),
+            ("実際の手取り\n(税と社会保険料の後)", t["narrow"] * 100, BLUE, None),
             ("会社負担の保険料と\n消費税も引いた場合", t["wide"] * 100, BLUE, None)]
     fig, ax = plt.subplots(figsize=(8.4, 3.3))
     for i, (_, v, c, label) in enumerate(rows):
