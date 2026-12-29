@@ -82,4 +82,6 @@ src/seiryoku/
 
 ## ライセンス
 
-コード(`src/` 以下)は [MIT License](LICENSE) です。`design_document.tex`・本READMEの説明文・noteの記事等の文章については著作権を放棄していません。
+本リポジトリ内のコードすべてと、本プロジェクトで作った判定・集計の一覧(`policy_check/` のCSVなど)は [MIT License](LICENSE) です。
+
+`design_document.tex`・本READMEの説明文・noteの記事と図については、著作権を放棄していません。各党の公約や官公庁の統計など、他者が作った資料は対象外です。利用条件は出典元に従ってください。
