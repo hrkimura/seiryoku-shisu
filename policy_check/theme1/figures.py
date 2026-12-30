@@ -1,5 +1,7 @@
 """テーマ1の記事の図。results.json の値を描くだけ。"""
+import csv
 import json
+from datetime import date
 from pathlib import Path
 
 import matplotlib
@@ -98,7 +100,36 @@ def debt():
     fig.savefig(OUT / "tax_debt.png", dpi=160)
 
 
+def yen():
+    """提言書の「円高」の時期と、実際の円相場。どちらの段も上が円高。"""
+    def load(name):
+        rows = [x for x in list(csv.reader((HERE / "raw" / name).open()))[1:] if x[1] not in ("", ".")]
+        rows = [(date.fromisoformat(d), float(v)) for d, v in rows if d >= "1980"]
+        return [d for d, _ in rows], [v for _, v in rows]
+
+    spans = [(date(1982, 1, 1), date(1984, 7, 1)), (date(1987, 1, 1), date(2023, 1, 1))]
+    fig, axes = plt.subplots(2, 1, figsize=(8.4, 6.4), sharex=True)
+    for ax, name, title in ((axes[0], "fred_exjpus.csv", "1ドルの値段(円、上下を逆にした目盛り)"),
+                            (axes[1], "fred_rnjpbis.csv", "実質実効為替レート(2020年=100)")):
+        for a, b in spans:
+            ax.axvspan(a, b, color="#ececec", lw=0, zorder=0)
+        ax.plot(*load(name), color=BLUE, lw=2)
+        ax.set_title(title, loc="left", fontsize=12)
+        ax.grid(axis="y", color="#d9d9d9", lw=0.6)
+        ax.set_axisbelow(True)
+        ax.set_xlim(date(1980, 1, 1), date(2027, 1, 1))
+        clean(ax)
+        ax.text(1.01, 0.97, "↑円高", transform=ax.transAxes, va="top", fontsize=11, color="#666666")
+        ax.text(1.01, 0.03, "↓円安", transform=ax.transAxes, va="bottom", fontsize=11, color="#666666")
+    axes[0].set_ylim(290, 50)
+    axes[0].text(date(2004, 10, 1), 272, "灰色: 提言書が「円高」とした時期", ha="center", va="center", fontsize=11)
+    axes[1].set_xticks([date(y, 1, 1) for y in range(1980, 2026, 5)], [f"{y}年" for y in range(1980, 2026, 5)])
+    fig.tight_layout()
+    fig.savefig(OUT / "tax_yen.png", dpi=160)
+
+
 burden()
 takehome()
 package()
 debt()
+yen()

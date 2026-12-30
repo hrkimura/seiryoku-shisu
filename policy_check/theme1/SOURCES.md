@@ -20,3 +20,10 @@ PDFは `pdftotext -layout` で同じ名前の .txt にする。
 |---|---|
 | fred_exjpus.csv(円ドルの月次。四半期は月の値の平均) | https://fred.stlouisfed.org/series/EXJPUS |
 | 安藤裕議員の発言(2026-10-19 予算委員会、11-11 本会議、11-13 消費税・支援金法案に関する特別委員会、いずれも参院) | 国会会議録検索システム https://kokkai.ndl.go.jp/ |
+
+2026-12-31に追加
+
+| 資料 | 取得元 |
+|---|---|
+| fred_rnjpbis.csv(円の実質実効為替レート、BISの狭義ベース、月次) | https://fred.stlouisfed.org/series/RNJPBIS |
+| aida_202606_keizaishimon.pdf(会田卓司氏の資料) | https://www5.cao.go.jp/keizai-shimon/kaigi/minutes/2026/0624_shiryo08-1.pdf |
