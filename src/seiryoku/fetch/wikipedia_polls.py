@@ -56,6 +56,7 @@ PARTY_LINKS = {
     "Liberal Party (Japan, 2016)": "自由党",
     "Party for Japanese Kokoro": "日本のこころ",
     "Democratic Reform Party (Japan, 2026)": "民主改革の会",
+    "Liberal Conservative Party (Japan)": "自由党(2026)",
     "Party of Life (Japan)": "いのちの党",
 }
 OTHER_LABELS = {"others": "その他", "oth.": "その他"}

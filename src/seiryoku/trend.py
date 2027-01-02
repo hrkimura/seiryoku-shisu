@@ -467,17 +467,17 @@ def split_alliances(events: list[Event]) -> list[Event]:
 
 
 def merge_branches(events: list[Event]) -> list[Event]:
-    """同じ系譜(ブランチ)の党の議席を、ブランチの名前の党にまとめる(lineage.BRANCH_OF)。"""
-    from .lineage import BRANCH_OF
+    """同じ系譜(ブランチ)の党の議席を、ブランチの名前の党にまとめる(lineage.branch_of)。"""
+    from .lineage import branch_of
 
     out = []
     for e in events:
-        if not any(p in BRANCH_OF for p in e.shares):
+        if all(branch_of(p, e.vote_date) == p for p in e.shares):
             out.append(e)
             continue
         shares: dict[str, float] = {}
         for p, v in e.shares.items():
-            q = BRANCH_OF.get(p, p)
+            q = branch_of(p, e.vote_date)
             shares[q] = shares.get(q, 0.0) + v
         out.append(Event(e.vote_date, e.level, e.P, e.n, shares, e.name))
     return out

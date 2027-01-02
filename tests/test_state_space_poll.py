@@ -204,3 +204,10 @@ def test_saved_params_cover_every_split_firm(name):
     for row in body["parties"].values():
         for changes in sp.METHOD_CHANGES.values():
             assert {n for _, n in changes} <= set(row["firms"])
+
+
+def test_party_share_adds_the_new_liberal_party_but_not_the_old_one():
+    new = _poll("2027-01-10", **{"立憲民主党": 3.0, "自由党(2026)": 1.0, "自由民主党": 36.0})
+    assert math.isclose(sp.party_share(new, "立憲民主党"), 4.0 / 40.0)
+    old = _poll("2018-01-10", **{"立憲民主党": 3.0, "自由党": 1.0, "自由民主党": 36.0})
+    assert math.isclose(sp.party_share(old, "立憲民主党"), 3.0 / 40.0)

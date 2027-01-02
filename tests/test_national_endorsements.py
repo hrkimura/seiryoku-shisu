@@ -16,7 +16,7 @@ from datetime import date
     ("", []),
 ])
 def test_backers_follow_the_rule(text, expected):
-    assert ne.backers(text) == expected
+    assert ne.backers(text, date(2022, 7, 10)) == expected
 
 
 def test_manual_entry_overrides_the_template(tmp_path, monkeypatch):
@@ -54,3 +54,13 @@ def test_by_election_vote_shares_split_an_independent_between_backers(monkeypatc
     assert endorsed[k].shares["立憲民主党"] == pytest.approx(endorsed[k].shares["国民民主党"])
     # 公認候補への推薦は使わないので、自民の得票率は変わらない
     assert endorsed[k].shares["自由民主党"] == pytest.approx(plain[k].shares["自由民主党"])
+
+
+def test_backers_tell_the_two_liberal_parties_apart_by_date():
+    assert ne.backers("自由党・国民民主党推薦", date(2019, 4, 21)) == ["自由党", "国民民主党"]
+    assert ne.backers("自由党・立憲民主党・国民民主党推薦", date(2027, 4, 25)) == ["立憲民主党", "国民民主党"]
+
+
+def test_resolve_passes_the_vote_date_to_backers(tmp_path, monkeypatch):
+    monkeypatch.setattr(ne, "MANUAL_PATH", tmp_path / "none.json")
+    assert ne.resolve("2027-04-25", "x", "a", "自由党推薦") == ["立憲民主党"]

@@ -14,22 +14,23 @@ from __future__ import annotations
 
 import json
 import re
+from datetime import date
 from pathlib import Path
 
 DATA_DIR = Path(__file__).resolve().parents[2] / "data"
 MANUAL_PATH = DATA_DIR / "national_endorsements_manual.json"
 
 
-def backers(text: str) -> list[str]:
+def backers(text: str, on: date) -> list[str]:
     """推薦の欄の文言から、規則で数える党を出現順に返す。"""
     from .fetch.wikipedia_governor import extract_parties
-    from .lineage import BRANCH_OF
+    from .lineage import branch_of
 
     t = re.sub(r"[^・、,，\s]*の一部", "", text)
     t = re.sub(r"[^・、,，\s]*追加公認", "", t)
     out = []
     for p in extract_parties(t):
-        p = BRANCH_OF.get(p, p)
+        p = branch_of(p, on)
         if p not in out:
             out.append(p)
     return out
@@ -45,7 +46,7 @@ def key(vote_date: str, district: str, name: str) -> str:
 
 def resolve(vote_date: str, district: str, name: str, rec: str) -> list[str]:
     m = _manual().get(key(vote_date, district, name))
-    return list(m["backers"]) if m is not None else backers(rec)
+    return list(m["backers"]) if m is not None else backers(rec, date.fromisoformat(vote_date))
 
 
 def general_seat_deltas(vote_date: str) -> dict[str, float]:

@@ -184,3 +184,12 @@ def test_parties_of_the_same_branch_are_counted_together():
     a, b = trend.merge_branches([e, other])
     assert a.shares == pytest.approx({"立憲民主党": 0.3, "自由民主党": 0.3})
     assert b is other
+
+
+def test_only_the_new_liberal_party_joins_the_cdp_branch():
+    shares = {"立憲民主党": 0.1, "自由党": 0.2}
+    old = trend.Event(date(2018, 4, 1), "市区町村議会", 1e5, 10.0, dict(shares), "x市")
+    new = trend.Event(date(2027, 4, 1), "市区町村議会", 1e5, 10.0, dict(shares), "x市")
+    a, b = trend.merge_branches([old, new])
+    assert a is old
+    assert b.shares == pytest.approx({"立憲民主党": 0.3})

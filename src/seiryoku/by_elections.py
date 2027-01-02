@@ -170,7 +170,7 @@ def endorse_general_elections(events: list[Event], national_parties: set[str]) -
     """衆院選・参院選のイベントの無所属の議席を、支援した党に等分し直す。合流した名義(中道改革連合など)の
     支援は、イベントの議席と同じく元の党で等分する。"""
     from .index import _restrict_to_national
-    from .lineage import ALLIANCE_MEMBERS, BRANCH_OF, canonicalize
+    from .lineage import ALLIANCE_MEMBERS, branch_of, canonicalize
     from .national_endorsements import apply, general_seat_deltas
 
     out = []
@@ -183,7 +183,7 @@ def endorse_general_elections(events: list[Event], national_parties: set[str]) -
             q = _restrict_to_national(canonicalize(p), national_parties) if p != "無所属" else p
             members = ALLIANCE_MEMBERS.get(q, (q,))
             for m in members:
-                m = BRANCH_OF.get(m, m)
+                m = branch_of(m, e.vote_date)
                 delta[m] = delta.get(m, 0.0) + d / len(members)
         seats = apply({p: v * e.n for p, v in e.shares.items()}, delta)
         out.append(Event(e.vote_date, e.level, e.P, e.n, {p: v / e.n for p, v in seats.items()}, e.name))

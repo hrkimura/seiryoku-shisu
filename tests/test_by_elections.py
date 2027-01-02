@@ -208,3 +208,14 @@ def test_national_vote_events_attribute_votes_to_the_filing_party():
     assert tokyo.shares["立憲民主党"] == pytest.approx(49476 / 170745, rel=1e-3)
     assert "自由民主党" not in tokyo.shares
     assert all(0 < v < 1 for e in events for v in e.shares.values())
+
+
+def test_general_election_backed_by_the_new_liberal_party_counts_for_the_cdp(monkeypatch):
+    from seiryoku import national_endorsements as ne
+
+    monkeypatch.setattr(ne, "general_seat_deltas", lambda d: {"無所属": -1.0, "自由党": 1.0})
+    parties = {"立憲民主党", "自由党"}
+    for year, party in ((2019, "自由党"), (2028, "立憲民主党")):
+        e = Event(date(year, 7, 21), "参院選", 1.2e8, 10.0, {"無所属": 1.0}, "参院選")
+        out, = be.endorse_general_elections([e], parties)
+        assert out.shares == pytest.approx({"無所属": 0.9, party: 0.1})
