@@ -18,6 +18,12 @@ def _obs(levels):
                                y=np.full(n, 0.1), events=evs)
 
 
+@pytest.fixture(autouse=True)
+def _keep_the_real_notice(tmp_path, monkeypatch):
+    """記事を作るテストが、本物の次回用の節を使ってしまわないようにする。"""
+    monkeypatch.setattr(v, "NEXT_NOTICE_PATH", tmp_path / "next_notice.md")
+
+
 def test_national_only_keeps_national_elections_by_elections_and_polls():
     o = _obs(["衆院選", "市区町村議会", "参院選", "都道府県議会補選", "衆院補選", "参院補選", "世論調査",
               "都道府県議会", "市区町村議会補選"])
@@ -212,8 +218,11 @@ def test_refit_reason(tmp_path, monkeypatch):
     monkeypatch.setattr(v, "PARAMS_PATH", tmp_path / "p.json")
     monkeypatch.setattr(glm_, "load_params", lambda path: ({}, {"estimated_at": "2026-10-31"}, {}))
     assert v.refit_reason() == "保存済みのv4.1のパラメータがない"
-    (tmp_path / "p.json").write_text(json.dumps({"meta": {"base_estimated_at": "2026-10-31"}}))
+    meta = {"base_estimated_at": "2026-10-31", "method_changes": v.sp.method_changes_meta()}
+    (tmp_path / "p.json").write_text(json.dumps({"meta": meta}))
     assert v.refit_reason() is None
+    (tmp_path / "p.json").write_text(json.dumps({"meta": {"base_estimated_at": "2026-10-31"}}))
+    assert v.refit_reason() == "調査方式の切り替えの表が変わった"
     (tmp_path / "p.json").write_text(json.dumps({"meta": {"base_estimated_at": "2026-02-28"}}))
     assert "2026-10-31" in v.refit_reason()
 
@@ -572,3 +581,41 @@ def test_watch_skips_rate_limit_only_within_grace(monkeypatch, tmp_path):
     os.utime(hist, (old, old))
     with pytest.raises(Exception):
         poll_v41.watch()
+
+
+def test_fit_saves_params_that_do_not_ask_for_another_refit(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.setattr(v, "PARAMS_PATH", tmp_path / "p.json")
+    monkeypatch.setattr(v, "load_inputs", lambda: ({}, {}, {}, [SimpleNamespace(end="2026-12-20")], {}))
+    monkeypatch.setattr(v.sp, "fit_all", lambda *a, **k: {"x": {}})
+    monkeypatch.setattr(v.glm, "load_params", lambda path: ({}, {"estimated_at": "2026-10-31"}, {}))
+    body = v.fit()
+    assert body["meta"]["polls_last"] == "2026-12-20" and json.loads(v.PARAMS_PATH.read_text()) == body
+    assert v.refit_reason() is None
+
+
+def test_update_markdown_puts_the_notice_before_the_reading_notes():
+    r = _res(参政党=[(0.02, True)])
+    plain = v.update_markdown(r, {("参政党", 1)}, None)
+    md = v.update_markdown(r, {("参政党", 1)}, None, "## 改訂\n\n本文\n")
+    assert md == plain.replace("## 読み方の注意", "## 改訂\n\n本文\n\n## 読み方の注意")
+    assert v.update_markdown(r, {("参政党", 1)}, None, " \n") == plain
+
+
+def test_write_update_uses_the_notice_in_one_article_only(tmp_path, monkeypatch):
+    for name in ("overlay_chart", "history_chart", "rank_chart"):
+        monkeypatch.setattr(v, name, lambda *a, **k: None)
+    monkeypatch.setattr(v, "build_pdf", lambda md: None)
+    monkeypatch.setattr(v, "INTRO_URL_PATH", tmp_path / "none.txt")
+    monkeypatch.setattr(v, "OUT_DIR", tmp_path / "rt")
+    v.NEXT_NOTICE_PATH.write_text("## 改訂\n\n本文\n", encoding="utf-8")
+    r, moves = _res(参政党=[(0.02, True)]), {("参政党", 1)}
+
+    def text(folder):
+        md, _ = v.write_update(r, moves, out_dir=tmp_path / folder, elections=[])
+        return md.read_text(encoding="utf-8")
+
+    assert "## 改訂" in text("first") and not v.NEXT_NOTICE_PATH.exists()
+    assert "## 改訂" in text("first")  # 同じ記事の作り直しでは残る
+    assert "## 改訂" not in text("second")

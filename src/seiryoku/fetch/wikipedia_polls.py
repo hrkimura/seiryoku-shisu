@@ -13,7 +13,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, replace
 from datetime import date
 from pathlib import Path
 from urllib.parse import quote, unquote
@@ -79,6 +79,13 @@ FIRM_ALIASES = {
     "go2senkyo": "Senkyo.com/JX",
     "Jiji News": "Jiji Press",
 }
+# 会社名は同じまま調査方式が変わった社: (新しい方式の最初の日, 新しい方式の名前)を日付の順に並べる。
+# 根拠は各社の告知。JXは固定電話だけから携帯電話を併用する方式へ(https://go2senkyo.com/research/202607/)、
+# ANNは男女比に加えて年代も国勢調査に合わせる補正へ(https://www.tv-asahi.co.jp/hst/poll/)移った。
+METHOD_CHANGES: dict[str, list[tuple[str, str]]] = {
+    "Senkyo.com/JX": [("2025-10-01", "Senkyo.com/JX(携帯併用)")],
+    "ANN": [("2026-04-01", "ANN(年代補正)")],
+}
 _ARCHIVED = re.compile(r"\s*Archived \d{4}-\d{2}-\d{2} at the Wayback Machine.*$")
 
 _MONTHS = {m: i + 1 for i, m in enumerate(
@@ -116,6 +123,16 @@ def _text(cell: Tag) -> str:
 def normalize_firm(firm: str) -> str:
     f = _ARCHIVED.sub("", firm).strip()
     return FIRM_ALIASES.get(f, f)
+
+
+def split_method_changes(polls: list[Poll], changes: dict[str, list[tuple[str, str]]] = METHOD_CHANGES) -> list[Poll]:
+    """調査方式が変わった社の調査を、方式ごとに別の会社名にする。保存する記録の会社名は変えず、
+    読み込んだ後に使う(記録は(会社, 終了日)で突き合わせるため)。"""
+    out = []
+    for p in polls:
+        names = [name for since, name in changes.get(p.firm, []) if p.end >= since]
+        out.append(replace(p, firm=names[-1]) if names else p)
+    return out
 
 
 def party_total(poll: Poll) -> float:

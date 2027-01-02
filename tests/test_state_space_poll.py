@@ -3,6 +3,7 @@ from dataclasses import replace
 from datetime import date
 
 import numpy as np
+import pytest
 
 from seiryoku import state_space as ss
 from seiryoku import state_space_glm as glm
@@ -179,3 +180,27 @@ def test_attach_polls_refits_only_when_v3_params_change(tmp_path, monkeypatch):
     assert calls == [1]
     sp.attach_polls(args[0], base, {"estimated_at": "2027-02-28"}, *args[3:], path=path, polls_path=hist)
     assert calls == [1, 1]
+    monkeypatch.setattr(sp, "METHOD_CHANGES", {"A": [("2018-01-01", "A2")]})
+    _, _, info = sp.attach_polls(args[0], base, {"estimated_at": "2027-02-28"}, *args[3:], path=path, polls_path=hist)
+    assert calls == [1, 1, 1] and info["refit_reason"] == "調査方式の切り替えの表が変わった"
+
+
+def test_load_polls_splits_method_changes(tmp_path):
+    import json
+    from seiryoku.fetch.wikipedia_polls import to_json
+
+    hist = tmp_path / "polls.json"
+    hist.write_text(json.dumps(to_json([_poll("2025-09-14", "Senkyo.com/JX", x=5.0),
+                                        _poll("2025-10-12", "Senkyo.com/JX", x=5.0)])))
+    assert [p.firm for p in sp.load_polls(hist)] == ["Senkyo.com/JX", "Senkyo.com/JX(携帯併用)"]
+
+
+@pytest.mark.parametrize("name", ["trend_glm_poll_params.json", "trend_glm_poll_params_v41.json"])
+def test_saved_params_cover_every_split_firm(name):
+    import json
+
+    body = json.loads((sp.PARAMS_PATH.parent / name).read_text())
+    assert body["meta"]["method_changes"] == sp.method_changes_meta()
+    for row in body["parties"].values():
+        for changes in sp.METHOD_CHANGES.values():
+            assert {n for _, n in changes} <= set(row["firms"])

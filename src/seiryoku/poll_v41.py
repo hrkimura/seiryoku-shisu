@@ -46,7 +46,8 @@ def fit(workers: int | None = None) -> dict:
     fitted = sp.fit_all(nat, base, polls, first, workers=workers, checkpoint=checkpoint)
     _, base_meta, _ = glm.load_params(glm.PARAMS_PATH)
     body = {"meta": {"polls_last": polls[-1].end, "estimated_at": date.today().isoformat(),
-                     "base_estimated_at": base_meta.get("estimated_at")}, "parties": fitted}
+                     "base_estimated_at": base_meta.get("estimated_at"),
+                     "method_changes": sp.method_changes_meta()}, "parties": fitted}
     PARAMS_PATH.write_text(json.dumps(body, ensure_ascii=False, indent=1))
     checkpoint.unlink(missing_ok=True)
     return body
@@ -352,7 +353,7 @@ def realtime(start: tuple[int, int] = (2021, 11), end: tuple[int, int] | None = 
 
 def refit_reason() -> str | None:
     """世論調査の部分のパラメータはv3のパラメータを固定して推定したものなので、v3が推定し直されたら
-    (国政選挙のあと)こちらも推定し直す。"""
+    (国政選挙のあと)こちらも推定し直す。調査方式の切り替えの表が変わったときも同じ。"""
     if not PARAMS_PATH.exists():
         return "保存済みのv4.1のパラメータがない"
     _, base_meta, _ = glm.load_params(glm.PARAMS_PATH)
@@ -369,6 +370,8 @@ NOTES_DIR = ROOT / "notes"
 UPDATES_DIR = NOTES_DIR / "v41_updates"
 STATE_PATH = OUT_DIR / "alert_state.json"
 INTRO_URL_PATH = NOTES_DIR / "v41_intro_url.txt"
+# 次の更新記事に一度だけ載せる節(Markdown)。載せたら記事のフォルダへ移すので、その次の記事には出ない
+NEXT_NOTICE_PATH = NOTES_DIR / "v41_next_notice.md"
 
 
 def moving(result: dict) -> set[tuple[str, int]]:
@@ -389,8 +392,9 @@ def new_moves(result: dict, state_path: Path) -> set[tuple[str, int]]:
     return now_ - prev
 
 
-def update_markdown(result: dict, moves: set[tuple[str, int]], intro_url: str | None) -> str:
-    """誤差を超えた動きを知らせる記事の下書き(定型の文面に数値と図を入れたもの)。"""
+def update_markdown(result: dict, moves: set[tuple[str, int]], intro_url: str | None, notice: str = "") -> str:
+    """誤差を超えた動きを知らせる記事の下書き(定型の文面に数値と図を入れたもの)。noticeは「読み方の注意」の
+    前に挟む節。"""
     parties = sorted({p for p, _ in moves}, key=lambda p: PARTY_ORDER.index(p) if p in PARTY_ORDER else 99)
     who = "・".join(SHORT.get(p, p) for p in parties)
     d = date.fromisoformat(result["tau"])
@@ -418,6 +422,7 @@ def update_markdown(result: dict, moves: set[tuple[str, int]], intro_url: str | 
               "## 推移", "",
               "![](images/v41_all.png)", "*図2 全党の推移(推定された衆院の議席の割合、%、対数目盛り)。破線は国政選挙、下の帯は首相の在任期間。*", "",
               "![](images/v41_bands.png)", "*図3 党ごとの推移と±2SDの帯。破線は国政選挙。*", "",
+              *([notice.strip(), ""] if notice.strip() else []),
               "## 読み方の注意", "",
               "- 直近の値は、後の調査が加わると少し変わります",
               "- 選挙の議席の予測ではありません。支持率の動きを議席の割合の目盛りに換算したものです", "",
@@ -526,9 +531,15 @@ def write_update(result: dict, moves: set[tuple[str, int]], out_dir: Path | None
     history_chart(result, chart_hits(result, elections), elections, d / "images" / "v41_bands.png")
     url = INTRO_URL_PATH.read_text().strip() if INTRO_URL_PATH.exists() else None
     md = d / "v41_update_draft.md"
-    md.write_text(update_markdown(result, moves, url or None), encoding="utf-8")
+    used = d / "notice.md"
+    source = next((p for p in (NEXT_NOTICE_PATH, used) if p.exists()), None)
+    notice = source.read_text(encoding="utf-8") if source else ""
+    md.write_text(update_markdown(result, moves, url or None, notice), encoding="utf-8")
     export(md)
-    return md, build_pdf(md)
+    pdf = build_pdf(md)
+    if source == NEXT_NOTICE_PATH:
+        source.replace(used)
+    return md, pdf
 
 
 # 主な各社は月1回ずつ調査し、調査日は週末に集まって平均6.5日おきに来る(2026-12に数えた)。

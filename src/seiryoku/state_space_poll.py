@@ -20,7 +20,8 @@ from scipy.optimize import minimize
 
 from . import state_space as ss
 from . import state_space_glm as glm
-from .fetch.wikipedia_polls import HISTORY_PATH, Poll, from_json, party_total
+from .fetch.wikipedia_polls import (HISTORY_PATH, METHOD_CHANGES, Poll, from_json, party_total,
+                                    split_method_changes)
 from .lineage import ALLIANCE_MEMBERS, BRANCH_OF, LINEAGE_EVENTS
 from .trend import Event
 
@@ -28,7 +29,7 @@ POLL = glm.POLL
 
 
 def load_polls(path: Path = HISTORY_PATH) -> list[Poll]:
-    return from_json(json.loads(path.read_text(encoding="utf-8")))
+    return split_method_changes(from_json(json.loads(path.read_text(encoding="utf-8"))))
 
 
 def _alliance_periods() -> dict[str, tuple[str, str]]:
@@ -216,7 +217,10 @@ def main(argv: list[str] | None = None) -> None:
     print(f"読み込み {time.time() - t0:.0f}秒", flush=True)
     checkpoint = PARAMS_PATH.with_suffix(".partial.json")
     fitted = fit_all(obs_by_party, base, polls, first, workers=args.workers, checkpoint=checkpoint)
-    body = {"meta": {"polls_last": polls[-1].end, "estimated_at": date.today().isoformat()}, "parties": fitted}
+    _, base_meta, _ = glm.load_params(glm.PARAMS_PATH)
+    body = {"meta": {"polls_last": polls[-1].end, "estimated_at": date.today().isoformat(),
+                     "base_estimated_at": base_meta.get("estimated_at"),
+                     "method_changes": method_changes_meta()}, "parties": fitted}
     PARAMS_PATH.write_text(json.dumps(body, ensure_ascii=False, indent=1))
     checkpoint.unlink(missing_ok=True)
     print(json.dumps(body, ensure_ascii=False, indent=1), flush=True)
@@ -225,14 +229,22 @@ def main(argv: list[str] | None = None) -> None:
 
 
 
+def method_changes_meta() -> dict:
+    """パラメータを推定したときの調査方式の切り替えの表。JSONに保存した値とそのまま比べられる形にする。"""
+    return {firm: [list(c) for c in cs] for firm, cs in METHOD_CHANGES.items()}
+
+
 def poll_refit_reason(base_meta: dict, path: Path = PARAMS_PATH) -> str | None:
     """世論調査のパラメータを推定し直す理由。世論調査のパラメータはv3のパラメータを固定して
-    推定したものなので、v3を推定し直したら(国政選挙のあと)こちらも推定し直す。"""
+    推定したものなので、v3を推定し直したら(国政選挙のあと)こちらも推定し直す。調査方式の切り替えの表が変わったときも、
+    新しい会社名の癖がパラメータに無く、黙って癖なしとして扱われるので、推定し直す。"""
     if not path.exists():
         return "保存済みの世論調査のパラメータがない"
     meta = json.loads(path.read_text()).get("meta", {})
     if meta.get("base_estimated_at") != base_meta.get("estimated_at"):
         return f"v3のパラメータが推定し直された({base_meta.get('estimated_at')})"
+    if meta.get("method_changes") != method_changes_meta():
+        return "調査方式の切り替えの表が変わった"
     return None
 
 
@@ -240,7 +252,7 @@ def attach_polls(obs_by_party: dict, base: dict, base_meta: dict, first: dict, t
                  workers: int | None = None, path: Path = PARAMS_PATH,
                  polls_path: Path = HISTORY_PATH) -> tuple[dict, dict, dict]:
     """v3の観測とパラメータに、tauまでの世論調査を加える(党勢指数v4)。世論調査のパラメータは
-    保存済みの値を使い、v3を推定し直した後の最初の実行でだけ推定し直す(8コアで1〜2時間)。
+    保存済みの値を使い、poll_refit_reasonの理由があるときだけ推定し直す(8コアで1〜2時間)。
     世論調査のパラメータがない党(推定の後に追い始めた党)は、世論調査なしのv3のまま。
     戻り値は(パラメータ, 観測, 記録)。"""
     polls = [p for p in load_polls(polls_path) if date.fromisoformat(p.end) <= tau]
@@ -251,7 +263,8 @@ def attach_polls(obs_by_party: dict, base: dict, base_meta: dict, first: dict, t
         checkpoint = path.with_name(f"{path.stem}.partial_{base_meta.get('estimated_at')}.json")
         fitted = fit_all(obs_by_party, base, polls, first, workers=workers, checkpoint=checkpoint)
         body = {"meta": {"polls_last": polls[-1].end, "estimated_at": date.today().isoformat(),
-                         "base_estimated_at": base_meta.get("estimated_at")}, "parties": fitted}
+                         "base_estimated_at": base_meta.get("estimated_at"),
+                         "method_changes": method_changes_meta()}, "parties": fitted}
         path.write_text(json.dumps(body, ensure_ascii=False, indent=1))
         checkpoint.unlink(missing_ok=True)
     with_poll = load_poll_params(base, path)

@@ -82,3 +82,30 @@ def test_update_history_roundtrip(tmp_path, monkeypatch):
     path.write_text(json.dumps(w.to_json([old] + polls), ensure_ascii=False))
     info = w.update_history(path, pages=["p1"])
     assert info["missing"] == 1 and info["polls"] == 3 and info["first"] == "2025-01-02"
+
+
+def _method_poll(firm, end):
+    return w.Poll(start="2025-01-01", end=end, firm=firm, n=1000, n_approx=False, shares={"自由民主党": 30.0})
+
+
+def test_split_method_changes_renames_from_the_first_day_of_each_method():
+    changes = {"A": [("2025-10-01", "A2"), ("2026-10-01", "A3")]}
+    polls = [_method_poll("A", "2025-09-30"), _method_poll("A", "2025-10-01"), _method_poll("B", "2026-12-01"),
+             _method_poll("A", "2026-09-30"), _method_poll("A", "2026-10-01")]
+    out = w.split_method_changes(polls, changes)
+    assert [p.firm for p in out] == ["A", "A2", "B", "A2", "A3"]
+    assert [p.end for p in out] == [p.end for p in polls] and out[1].shares == polls[1].shares
+    assert polls[1].firm == "A"
+
+
+def test_method_changes_table_matches_saved_history():
+    import json
+
+    saved = w.from_json(json.loads(w.HISTORY_PATH.read_text(encoding="utf-8")))
+    firms = {p.firm for p in saved}
+    after = {p.firm for p in w.split_method_changes(saved)}
+    for firm, changes in w.METHOD_CHANGES.items():
+        assert firm in firms and firm in after
+        assert [d for d, _ in changes] == sorted(d for d, _ in changes)
+        for _, name in changes:
+            assert name not in firms and name in after
